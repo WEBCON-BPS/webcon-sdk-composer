@@ -5,8 +5,8 @@
 
 .DESCRIPTION
     Deterministic generator for feature 003-sdk-reference. Parses
-    WebCon.WorkFlow.SDK.xml (shipped inside the restored NuGet package
-    WEBCON.BPS.2026.SDK.Libraries) and produces:
+    WebCon.WorkFlow.SDK.xml (shipped inside the restored NuGet package WEBCON.SDK, or
+    WEBCON.BPS.2026.SDK.Libraries for a 26.* version) and produces:
 
       1. docs/sdk-reference/index-by-namespace.md   — every public type, grouped by namespace,
                                                        with a coverage flag (SC-003 / FR-006).
@@ -32,7 +32,8 @@
     PowerShell 5.1 compatible (no ?? / ternary).
 
 .PARAMETER SdkVersion
-    Pinned SDK package version. Default 26.1.1.26.
+    Pinned SDK package version. Default 2027.1.1.25. A 26.* version reads WEBCON.BPS.2026.SDK.Libraries;
+    docs/sdk-reference-2026 is generated that way (-SdkVersion 26.1.6.209 -OutputDir docs/sdk-reference-2026).
 
 .PARAMETER PackagesRoot
     NuGet global packages folder. Defaults to $env:NUGET_PACKAGES, else ~/.nuget/packages.
@@ -49,7 +50,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string] $SdkVersion = '26.1.1.26',
+    [string] $SdkVersion = '2027.1.1.25',
     [string] $PackagesRoot,
     [string] $OutputDir,
     [switch] $Verify
@@ -67,7 +68,8 @@ if (-not $PackagesRoot) {
 }
 if (-not $OutputDir) { $OutputDir = Join-Path $repoRoot 'docs\sdk-reference' }
 
-$xmlPath = Join-Path $PackagesRoot ("webcon.bps.2026.sdk.libraries\{0}\lib\netstandard2.0\WebCon.WorkFlow.SDK.xml" -f $SdkVersion)
+$sdkPackage = if ($SdkVersion -like '26.*') { 'WEBCON.BPS.2026.SDK.Libraries' } else { 'WEBCON.SDK' }
+$xmlPath = Join-Path $PackagesRoot ("{0}\{1}\lib\netstandard2.0\WebCon.WorkFlow.SDK.xml" -f $sdkPackage.ToLowerInvariant(), $SdkVersion)
 
 if (-not (Test-Path $xmlPath)) {
     throw "SDK XML documentation not found at:`n  $xmlPath`n`n" +
@@ -163,7 +165,6 @@ $inDepth = [ordered]@{
     "$($ns)ConfigAttributes.ConfigEditableBool"                     = 'configuration-attributes.md'
     "$($ns)ConfigAttributes.ConfigEditableDateTime"                 = 'configuration-attributes.md'
     "$($ns)ConfigAttributes.ConfigEditableEnum"                     = 'configuration-attributes.md'
-    "$($ns)ConfigAttributes.ConfigEditableDropDownList"             = 'configuration-attributes.md'
     "$($ns)ConfigAttributes.ConfigEditableFormFieldID"              = 'configuration-attributes.md'
     "$($ns)ConfigAttributes.ConfigEditableConnectionID"             = 'configuration-attributes.md'
     "$($ns)ConfigAttributes.ConfigEditableDataSourceID"             = 'configuration-attributes.md'
@@ -171,7 +172,6 @@ $inDepth = [ordered]@{
     "$($ns)ConfigAttributes.ConfigEditableGrid"                     = 'configuration-attributes.md'
     "$($ns)ConfigAttributes.ConfigEditableGridColumn"               = 'configuration-attributes.md'
     "$($ns)ConfigAttributes.ConfigEditableGridColumnFormFieldID"    = 'configuration-attributes.md'
-    "$($ns)ConfigAttributes.ConfigEditableGridColumnDropDownList"   = 'configuration-attributes.md'
     "$($ns)ConfigAttributes.ConfigEditableGridColumnEnum"           = 'configuration-attributes.md'
     "$($ns)ConfigAttributes.ConfigEditableGridColumBoolean"         = 'configuration-attributes.md'
     "$($ns)ConfigAttributes.ConfigGroupBox"                         = 'configuration-attributes.md'
@@ -211,11 +211,15 @@ $inDepth = [ordered]@{
     "$($ns)Tools.Emails.SendEmailParams"                            = 'tools.md'
     "$($ns)Tools.Files.CustomFilesManager"                          = 'tools.md'
     "$($ns)Tools.Files.FileGenerationHelper"                        = 'tools.md'
-    "$($ns)Tools.Log.Logger"                                        = 'tools.md'
     "$($ns)Tools.Security.SecurityManager"                          = 'tools.md'
     "$($ns)Tools.Users.UserDataProvider"                            = 'tools.md'
     "$($ns)Tools.Users.CompanyStructureHelper"                      = 'tools.md'
     "$($ns)Tools.Other.TextHelper"                                  = 'tools.md'
+}
+if ($SdkVersion -like '26.*') {
+    $inDepth["$($ns)ConfigAttributes.ConfigEditableDropDownList"] = 'configuration-attributes.md'
+    $inDepth["$($ns)ConfigAttributes.ConfigEditableGridColumnDropDownList"] = 'configuration-attributes.md'
+    $inDepth["$($ns)Tools.Log.Logger"] = 'tools.md'
 }
 
 # Namespaces whose public types are tools NOT meant as plugin entry points (FR-012).
@@ -595,7 +599,7 @@ Write-Host "Emitted: $($blocks.Count) signature blocks -> $generatedDir"
 
 # --- Emit: index-by-namespace.md ---------------------------------------------------------------
 
-$header = "> **SDK**: WEBCON.BPS.2026.SDK.Libraries ``$SdkVersion`` " +
+$header = "> **SDK**: $sdkPackage ``$SdkVersion`` " +
           "· **Source**: WebCon.WorkFlow.SDK.xml + WebCon.WorkFlow.SDK.dll (metadata)`n" +
           "> **Regenerate**: ``tools/sdk-reference/Generate-SdkReference.ps1`` — see [README](./README.md)"
 

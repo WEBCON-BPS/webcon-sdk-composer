@@ -4,12 +4,12 @@ Class represents workflow object data
 
 - `UserInfo CreatedBy` *(property)* — Gets creator of workflow object
 - `DateTime CreationTime` *(property)* — Gets creation time of workflow object
-- `Int32 ID` *(property)* — Gets object ID
+- `Int64 ID` *(property)* — Gets object ID
 - `String InstanceNumber` *(property)* — Gets workflow object instance number
 - `Boolean IsFinish` *(property)* — Gets information whether the object is Finish
 - `Boolean IsNew` *(property)* — Gets information whether the object is new
 - `DateTime LastModificationTime` *(property)* — Gets last edit date of workflow object
-- `Nullable<Int32> ParentDocumentID` *(property)* — Gets parent workflow object Id
+- `Nullable<Int64> ParentDocumentID` *(property)* — Gets parent workflow object Id
 - `Int32 Version` *(property)* — Gets workflow object version
 
 Inherited from `NewDocumentData`:

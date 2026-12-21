@@ -51,8 +51,10 @@ and `specLanguage`. Read it at the start of any add-on work.
 - If the workspace is missing or the file is malformed, stop and say so — never fall back to
   local mode silently. `./tools/Initialize-Composer.ps1` fixes either.
 - Write new specs in `specLanguage`; leave existing ones in theirs.
-- `webconVersion` is the WEBCON version the user targets. `Main` means Studio on the main branch (manifest
-  `"version": "Main"`, which `New-Addon.ps1` writes); it does not change the pinned SDK NuGet.
+- `webconVersion` is the WEBCON version the user targets: `2027` (the default, also for Studio on
+  the main branch) or `2026`. `New-Addon.ps1` takes the SDK package, target framework and manifest
+  format from it. For a 2026 add-on take signatures from
+  [`docs/sdk-reference-2026/`](docs/sdk-reference-2026/README.md), not from the 2027 pages.
 
 ## The one rule that makes this work
 
@@ -69,6 +71,7 @@ carry property and return **types**, and list members declared on base classes u
 | which add-on type to build | [`docs/plugin-types.md`](docs/plugin-types.md) |
 | a base class, override, params or context | [`docs/sdk-reference/plugin-types/`](docs/sdk-reference/plugin-types/) |
 | exact signatures for any SDK type | [`docs/sdk-reference/.generated/`](docs/sdk-reference/.generated/), index in [`index-by-namespace.md`](docs/sdk-reference/index-by-namespace.md) |
+| the same for a WEBCON 2026 add-on | [`docs/sdk-reference-2026/`](docs/sdk-reference-2026/README.md) |
 | how a setting shows up in Designer Studio | [`docs/sdk-reference/configuration-attributes.md`](docs/sdk-reference/configuration-attributes.md) |
 | a field-mapping table in the configuration | [`configuration-attributes.md#field-mapping`](docs/sdk-reference/configuration-attributes.md#field-mapping) |
 | automation parameters (read / set from an action) | [`plugin-types/custom-action.md#automation-parameters`](docs/sdk-reference/plugin-types/custom-action.md#automation-parameters) |
@@ -170,14 +173,18 @@ first and the README is a copy edit.
 
 ## Hard constraints
 
-- **Target `netstandard2.0`.** The WEBCON Service runs .NET Framework 4.7.2 and the Portal runs
-  .NET 9; one `netstandard2.0` assembly loads in both. Only a Portal-only plugin may target
-  `net9.0`, and the spec must say why.
+- **Target `net10.0`.** In WEBCON 2027 the Service and the Portal both run .NET 10. For
+  `webconVersion: 2026` target `netstandard2.0`: the 2026 Service runs .NET Framework 4.7.2 and the
+  Portal .NET 9, and only a Portal-only plugin may target `net9.0`, with the reason in the spec.
 - **Assemblies are strong-named.** `temporary_key.snk` is fine locally; a real key is required
   to distribute.
-- **Every extra library must be declared in the manifest**, and placed by runtime — see
-  [`docs/dependencies.md`](docs/dependencies.md). A library in the wrong node loads against
-  the wrong runtime and fails at execution time. This is the most common integration failure.
+- **Every extra library must be declared in the manifest** `dependencies` (in 2026 also placed
+  by runtime) — see [`docs/dependencies.md`](docs/dependencies.md). An undeclared library is not
+  shipped and fails at execution time. This is the most common integration failure.
+- **Declare consents (WEBCON 2027).** When the code is done, run `dotnet build -t:WebconConsents`
+  in the add-on folder and write a `reason` for every `sensitive` or `privileged` consent it adds;
+  WEBCON rejects the package without one. Where an action may run is `availableActions` in the
+  manifest, not `AvailableActionTriggers` — see [`docs/packaging.md`](docs/packaging.md).
 - **Match the SDK NuGet version to the target environment.** A mismatch surfaces at
   *Verify plugins* in Designer Studio, not at build time.
 - **Never hardcode secrets.** Read them from the plugin configuration; Designer Studio stores
@@ -194,7 +201,7 @@ Paths are in the workspace — this clone in local mode.
 
 1. `./tools/Build-Addon.ps1 -Path addons/<Name>` produces `publish/<Name>.zip`.
 2. That zip registers in Designer Studio and passes **Verify plugins**.
-3. Dependencies are declared and placed correctly.
+3. Dependencies are declared and placed correctly; in WEBCON 2027 consents are declared with reasons.
 4. `addons/<Name>/README.md` says what it does and how an administrator configures it.
 5. `specs/<n>-<slug>/process-setup.md` matches the configuration surface actually shipped —
    every config property, every field the plugin touches.

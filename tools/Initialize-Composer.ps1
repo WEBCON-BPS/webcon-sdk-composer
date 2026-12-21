@@ -23,7 +23,7 @@
 .EXAMPLE
     ./tools/Initialize-Composer.ps1 -Workspace C:/GIT/my-addons -CreateWorkspace
     ./tools/Initialize-Composer.ps1 -Workspace ''
-    ./tools/Initialize-Composer.ps1 -WebconVersion Main -SpecLanguage en
+    ./tools/Initialize-Composer.ps1 -WebconVersion 2026 -SpecLanguage en
 #>
 [CmdletBinding()]
 param(
@@ -51,7 +51,7 @@ function Pick($name, $default) {
 $settings = [ordered]@{
     workspace    = Pick 'Workspace' $null
     agent        = Pick 'Agent' 'claude'
-    webconVersion   = Pick 'WebconVersion' '2026'
+    webconVersion   = Pick 'WebconVersion' '2027'
     specLanguage = Pick 'SpecLanguage' 'en'
 }
 if ([string]::IsNullOrWhiteSpace($settings.workspace)) { $settings.workspace = $null }
@@ -105,7 +105,8 @@ function Report($name, $ok, $fix) {
 Write-Host 'Prerequisites:'
 Report "PowerShell $($PSVersionTable.PSVersion.Major).$($PSVersionTable.PSVersion.Minor)" ($PSVersionTable.PSVersion.Major -ge 5) 'install PowerShell 7 from https://aka.ms/powershell'
 $sdks = try { & dotnet --list-sdks 2>$null } catch { $null }
-Report '.NET SDK' ([bool]$sdks) 'install from https://dotnet.microsoft.com/download (needed for .NET add-ons)'
+$minSdk = if ($settings.webconVersion -eq '2026') { 1 } else { 10 }
+Report ".NET SDK $minSdk+" (@($sdks | Where-Object { [int]($_ -replace '\..*') -ge $minSdk }).Count -gt 0) 'install from https://dotnet.microsoft.com/download (needed for .NET add-ons)'
 $node = try { & node --version 2>$null } catch { $null }
 Report 'Node.js 18+' ($node -and [int]($node.TrimStart('v').Split('.')[0]) -ge 18) 'install from https://nodejs.org (needed for JS controls only)'
 

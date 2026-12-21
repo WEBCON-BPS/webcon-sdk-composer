@@ -9,7 +9,7 @@ package lands* needs the built `.zip`, so the two halves of the work run in para
 
 | What | Detail |
 |---|---|
-| Environment | WEBCON 2026, Designer Studio access |
+| Environment | WEBCON 2027, Designer Studio access |
 | Licence | a valid **SDK licence** — without it the package will not register |
 | Rights | someone who may add a plugin package (**Plugin packages → New package**) |
 | Network | the **WEBCON Service** host must reach the service URL outbound — the action runs in the Service, not in your browser, so a URL that works on your machine proves nothing |

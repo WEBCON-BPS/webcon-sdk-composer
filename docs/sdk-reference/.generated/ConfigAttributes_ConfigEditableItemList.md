@@ -2,8 +2,6 @@
 
 Instance of ConfigEditableItemList. The class with the item list configuration must implement: IConfigEditableItemList
 
-- `Int32 DefaultValue` *(property)* — Default value when form field is not set
-
 Inherited from `ConfigAttributeBase`:
 
 - `String Description` *(property, inherited from ConfigAttributeBase)* — Field description

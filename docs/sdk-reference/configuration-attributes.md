@@ -1,6 +1,6 @@
 # Configuration Attributes (Designer Studio fields)
 
-> **SDK**: WEBCON.BPS.2026.SDK.Libraries `26.1.1.26` · **Source**: `WebCon.WorkFlow.SDK.xml` + `.dll` (metadata)
+> **SDK**: WEBCON.SDK `2027.1.1.25` · **Source**: `WebCon.WorkFlow.SDK.xml` + `.dll` (metadata)
 > **Regenerate**: `tools/sdk-reference/Generate-SdkReference.ps1` — see [README](./README.md)
 
 A plugin's configuration is a class deriving from **`PluginConfiguration`**. Each public property
@@ -22,8 +22,7 @@ column attributes and enums) in
 | `ConfigEditableDouble` | Decimal input |
 | `ConfigEditableBool` | Checkbox |
 | `ConfigEditableDateTime` | Date/time picker |
-| `ConfigEditableEnum` | Dropdown bound to an enum |
-| `ConfigEditableDropDownList` | Dropdown bound to `DropDownListItem` values |
+| `ConfigEditableEnum` | Dropdown bound to an enum; `[ConfigStudioTranslation]` on an enum value sets its label |
 | `ConfigEditableFormFieldID` | Form-field picker (stores the field id) |
 | `ConfigEditableConnectionID` | Data connection picker |
 | `ConfigEditableDataSourceID` | Data source picker |
@@ -158,7 +157,7 @@ Inherited from `ConfigAttributeBase`:
 <!-- SDKREF:BEGIN ConfigAttributes.ConfigEditableEnum -->
 **`ConfigEditableEnum`** — `WebCon.WorkFlow.SDK.ConfigAttributes`
 
-Instance of ConfigEditableEnum. Attribute can be used only on enum type property.
+Instance of ConfigEditableEnum. Attribute can be used only on enum type property. Enum members are displayed under their own names; mark them with to display translated names instead.
 
 - `Int32 DefaultValue` *(property)* — Default value when form field is not set
 
@@ -174,32 +173,11 @@ Inherited from `ConfigAttributeBase`:
 - `Int32 Order` *(property, inherited from ConfigAttributeBase)* — Position on config form
 <!-- SDKREF:END ConfigAttributes.ConfigEditableEnum -->
 
-<!-- SDKREF:BEGIN ConfigAttributes.ConfigEditableDropDownList -->
-**`ConfigEditableDropDownList`** — `WebCon.WorkFlow.SDK.ConfigAttributes`
-
-Instance of ConfigEditableDropDownList
-
-- `String DataSourcePropertyName` *(property)* — Name of property which contains data.
-- `String DefaultValue` *(property)* — Default list value.
-
-Inherited from `ConfigEditableAttributeBase`:
-
-- `Boolean IsRequired` *(property, inherited from ConfigEditableAttributeBase)* — Blocks configuration save until value is set.
-
-Inherited from `ConfigAttributeBase`:
-
-- `String Description` *(property, inherited from ConfigAttributeBase)* — Field description
-- `Boolean DescriptionAsHTML` *(property, inherited from ConfigAttributeBase)* — Changes descrpiton display format to html
-- `String DisplayName` *(property, inherited from ConfigAttributeBase)* — Display name in config form
-- `Int32 Order` *(property, inherited from ConfigAttributeBase)* — Position on config form
-<!-- SDKREF:END ConfigAttributes.ConfigEditableDropDownList -->
-
 <!-- SDKREF:BEGIN ConfigAttributes.ConfigEditableFormFieldID -->
 **`ConfigEditableFormFieldID`** — `WebCon.WorkFlow.SDK.ConfigAttributes`
 
 Instance of ConfigEditableFormFieldID
 
-- `Int32 DefaultValue` *(property)* — Default value when form field is not set
 - `FormFieldTypes FormFieldTypes` *(property)* — Type which restricts choosing.
 
 Inherited from `ConfigEditableAttributeBase`:
@@ -220,7 +198,6 @@ Inherited from `ConfigAttributeBase`:
 Attribute which describes datasource connection
 
 - `DataConnectionType ConnectionsType` *(property)* — Type which restricts choosing.
-- `Int32 DefaultValue` *(property)* — Default value when form field is not set
 
 Inherited from `ConfigEditableAttributeBase`:
 
@@ -239,7 +216,6 @@ Inherited from `ConfigAttributeBase`:
 
 Attribute which describes DataSource
 
-- `Int32 DefaultValue` *(property)* — Default value when form field is not set
 - `DataSourceType SourcesType` *(property)* — Type which restricts choosing.
 
 Inherited from `ConfigEditableAttributeBase`:
@@ -259,8 +235,6 @@ Inherited from `ConfigAttributeBase`:
 
 Instance of ConfigEditableItemList. The class with the item list configuration must implement: IConfigEditableItemList
 
-- `Int32 DefaultValue` *(property)* — Default value when form field is not set
-
 Inherited from `ConfigAttributeBase`:
 
 - `String Description` *(property, inherited from ConfigAttributeBase)* — Field description
@@ -274,8 +248,6 @@ Inherited from `ConfigAttributeBase`:
 
 Instance of ConfigEditableGrid
 
-- `EvaluationMode TagEvaluationMode` *(property)* — Sets variable replacement mode: {123} or {WFD_ID}
-
 Inherited from `ConfigAttributeBase`:
 
 - `String Description` *(property, inherited from ConfigAttributeBase)* — Field description
@@ -287,19 +259,23 @@ Inherited from `ConfigAttributeBase`:
 `ConfigEditableGrid` goes on a **`List<TRow>`** property. `TRow` is a plain class: each of its
 properties decorated with one of the column attributes below becomes a column, and each row the
 administrator adds becomes one `TRow`. The column attribute picks the cell editor — text, form
-field picker, drop-down, enum, checkbox. The blocks do not show constructors: every column
+field picker, enum, checkbox. The blocks do not show constructors: every column
 attribute has `()`, `(displayName, isRequired = false)` and `(displayName, description,
 isRequired = false)`, e.g. `[ConfigEditableGridColumn("Value", IsRequired = true)]`.
 
 - The checkbox column is spelled **`ConfigEditableGridColumBoolean`** in the SDK (no second *n*).
-- `ConfigEditableGridColumnDropDownList.DataSourcePropertyName` names a property of the
-  configuration that holds the choices — per the SDK, a table of `DropDownListItem` objects.
+- A fixed list of choices is a `ConfigEditableGridColumnEnum` column. WEBCON 2027 removed
+  `ConfigEditableDropDownList`, `ConfigEditableGridColumnDropDownList` and `DropDownListItem`.
+- The grid cannot be prefilled from code: a default set in the plugin (e.g. `= new List<…>()`
+  with rows) is ignored from WEBCON 2027 — the administrator enters the rows.
 - A full example is under [Field mapping](#field-mapping).
 
 <!-- SDKREF:BEGIN ConfigAttributes.ConfigEditableGridColumn -->
 **`ConfigEditableGridColumn`** — `WebCon.WorkFlow.SDK.ConfigAttributes`
 
 Attribute do describe column names form ConfigEditableGrid
+
+- `EvaluationMode TagEvaluationMode` *(property)* — Sets variable replacement mode: {123} or {WFD_ID}
 
 Inherited from `ConfigEditableAttributeBase`:
 
@@ -318,7 +294,6 @@ Inherited from `ConfigAttributeBase`:
 
 Attribute do describe column names form ConfigEditableGrid
 
-- `Int32 DefaultValue` *(property)* — Default value when form field is not set
 - `FormFieldTypes FormFieldTypes` *(property)* — Type which restricts choosing.
 
 Inherited from `ConfigEditableAttributeBase`:
@@ -332,26 +307,6 @@ Inherited from `ConfigAttributeBase`:
 - `String DisplayName` *(property, inherited from ConfigAttributeBase)* — Display name in config form
 - `Int32 Order` *(property, inherited from ConfigAttributeBase)* — Position on config form
 <!-- SDKREF:END ConfigAttributes.ConfigEditableGridColumnFormFieldID -->
-
-<!-- SDKREF:BEGIN ConfigAttributes.ConfigEditableGridColumnDropDownList -->
-**`ConfigEditableGridColumnDropDownList`** — `WebCon.WorkFlow.SDK.ConfigAttributes`
-
-Instance of ConfigEditableGridColumnDropDownList
-
-- `String DataSourcePropertyName` *(property)* — Name of property which contains data.
-- `String DefaultValue` *(property)* — Default list value.
-
-Inherited from `ConfigEditableAttributeBase`:
-
-- `Boolean IsRequired` *(property, inherited from ConfigEditableAttributeBase)* — Blocks configuration save until value is set.
-
-Inherited from `ConfigAttributeBase`:
-
-- `String Description` *(property, inherited from ConfigAttributeBase)* — Field description
-- `Boolean DescriptionAsHTML` *(property, inherited from ConfigAttributeBase)* — Changes descrpiton display format to html
-- `String DisplayName` *(property, inherited from ConfigAttributeBase)* — Display name in config form
-- `Int32 Order` *(property, inherited from ConfigAttributeBase)* — Position on config form
-<!-- SDKREF:END ConfigAttributes.ConfigEditableGridColumnDropDownList -->
 
 <!-- SDKREF:BEGIN ConfigAttributes.ConfigEditableGridColumnEnum -->
 **`ConfigEditableGridColumnEnum`** — `WebCon.WorkFlow.SDK.ConfigAttributes`
@@ -396,7 +351,7 @@ Inherited from `ConfigAttributeBase`:
 The usual "which value goes to which form field" setting is a grid with a key column and a
 `ConfigEditableGridColumnFormFieldID` column. It is the pattern of WEBCON's own
 [`StartNewDocument`](https://github.com/WEBCON-BPS/develop-docs/tree/main/WebCon.BpsExt.Examples/WebCon.BpsExt.Examples/CustomActions/StartNewDocument)
-example; this version compiles against `WEBCON.BPS.2026.SDK.Libraries` 26.1.1.26:
+example; this version compiles against `WEBCON.SDK` 2027.1.1.25:
 
 ```csharp
 using System.Collections.Generic;
@@ -444,7 +399,8 @@ foreach (var m in Configuration.Mappings ?? new List<FieldMapping>())
 - Text cells accept tags inserted from the editor's *Objects* panel, and WEBCON replaces them
   before the run. This is checked in Designer Studio for automation parameters, where the tag
   becomes the parameter's ID (see [Automation parameters](plugin-types/custom-action.md#automation-parameters)).
-  The grid's `TagEvaluationMode` picks the replacement form, `{123}` or `{WFD_ID}`. For
+  Each column's `TagEvaluationMode` picks the replacement form, `{123}` or `{WFD_ID}` (on the
+  grid itself in WEBCON 2026). For
   other tags, check the value your code receives before a spec relies on it.
 - In `process-setup.md`, the grid is one row per column under *Plugin configuration*, and every
   field it can point at belongs under *Prepare now* with its type.

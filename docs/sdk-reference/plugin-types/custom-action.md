@@ -1,6 +1,6 @@
 # Custom Action
 
-> **SDK**: WEBCON.BPS.2026.SDK.Libraries `26.1.1.26` · **Source**: `WebCon.WorkFlow.SDK.xml` + `.dll` (metadata)
+> **SDK**: WEBCON.SDK `2027.1.1.25` · **Source**: `WebCon.WorkFlow.SDK.xml` + `.dll` (metadata)
 > **Regenerate**: `tools/sdk-reference/Generate-SdkReference.ps1` — see [README](../README.md)
 
 Runs custom logic when an action fires — on a workflow transition, a button, a timeout, or as a
@@ -30,7 +30,6 @@ Action executed alongside with workflow or user calls. Override method Run or Ru
 - `Task RunWithoutDocumentContextAsync(RunCustomActionWithoutContextParams args)` *(method)* — Method used by cyclical actions.
 - `String Test()` *(method)* — Proper load test method
 - `ExecutionType ActionExecutionType` *(property)* — Action execution type or execution delay.
-- `ActionTriggers AvailableActionTriggers` *(property)* — Property defining where an action can be triggered.
 - `Int32 CurrentActionID` *(property)* — Actual action ID
 - `String CustomJavascript` *(property)* — Javascript executed after action end
 
@@ -116,7 +115,6 @@ Inherited from `BaseContext`:
 - `CancellationToken CancellationToken` *(property, inherited from BaseContext)* — CancellationToken
 - `Int32 CurrentDbId` *(property, inherited from BaseContext)* — Content database id
 - `BpsAccount CurrentUser` *(property, inherited from BaseContext)* — Current user
-- `Environment Environment` *(property, inherited from BaseContext)* — The environment in which the plugin is invoked
 - `PluginLogger PluginLogger` *(property, inherited from BaseContext)* — Diagnostic information loggers
 <!-- SDKREF:END ActionPlugins.Model.ActionContextInfo -->
 
@@ -129,7 +127,6 @@ Plugin running context
 - `CancellationToken CancellationToken` *(property)* — CancellationToken
 - `Int32 CurrentDbId` *(property)* — Content database id
 - `BpsAccount CurrentUser` *(property)* — Current user
-- `Environment Environment` *(property)* — The environment in which the plugin is invoked
 - `PluginLogger PluginLogger` *(property)* — Diagnostic information loggers
 <!-- SDKREF:END Common.Model.BaseContext -->
 
@@ -162,10 +159,8 @@ Legend: **[IL]** read from the assembly with
 
 ### Choosing the parameter in the configuration [Studio]
 
-The SDK has **no attribute that picks an automation parameter** — the pickers in 26.1.1.26 are
-for form fields, item lists and their columns, connections and data sources. A drop-down column
-cannot help either: Studio fills it from a property of the configuration class, without any
-automation context.
+The SDK has **no attribute that picks an automation parameter** — the pickers in 2027.1.1.25 are
+for form fields, item lists and their columns, connections and data sources.
 
 What works: a **text grid column** (`ConfigEditableGridColumn`) accepts tags. In its editor,
 *Objects → Automation parameters → Local / Input / Output → "<name> (ID)"* inserts a tag, and
@@ -201,7 +196,7 @@ assemblies, which is not in the NuGet package, so its behaviour cannot be read f
 - **Clearing** — `SetValue(null)` passes `null` to the server converter.
   *[unverified: what the next action sees after a decimal, date or yes/no parameter is cleared]*
 
-The pattern below compiles against `WEBCON.BPS.2026.SDK.Libraries` 26.1.1.26. It resolves and
+The pattern below compiles against `WEBCON.SDK` 2027.1.1.25. It resolves and
 converts every value first and writes only at the end, so a bad row leaves the automation's
 parameters untouched:
 
@@ -350,7 +345,7 @@ public class MyAction : CustomAction<MyActionConfig>
 }
 ```
 
-> This skeleton compiles against `26.1.1.26` — it mirrors the working sample in
+> This skeleton compiles against `2027.1.1.25` — it mirrors the working sample in
 > [`templates/dotnet-plugin`](../../../templates/dotnet-plugin). The `async Task` override signature is verified there.
 
 ## Constitution note

@@ -55,7 +55,7 @@ You and the agent go through the eight steps. Whoever administers the WEBCON pro
 
 **You need:** an AI coding agent (Claude Code, GitHub Copilot or Codex), PowerShell (the
 Windows PowerShell 5.1 that ships with Windows is enough; PowerShell 7 works too), the
-[.NET SDK](https://dotnet.microsoft.com/download) for .NET add-ons, [Node.js](https://nodejs.org)
+[.NET SDK](https://dotnet.microsoft.com/download) 10 or later for .NET add-ons (any version for WEBCON 2026), [Node.js](https://nodejs.org)
 18+ for JS controls, and a WEBCON environment **with an SDK license** to actually run
 what you build.
 

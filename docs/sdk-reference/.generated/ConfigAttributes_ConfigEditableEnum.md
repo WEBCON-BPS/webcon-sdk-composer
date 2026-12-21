@@ -1,6 +1,6 @@
 **`ConfigEditableEnum`** — `WebCon.WorkFlow.SDK.ConfigAttributes`
 
-Instance of ConfigEditableEnum. Attribute can be used only on enum type property.
+Instance of ConfigEditableEnum. Attribute can be used only on enum type property. Enum members are displayed under their own names; mark them with to display translated names instead.
 
 - `Int32 DefaultValue` *(property)* — Default value when form field is not set
 

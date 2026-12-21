@@ -29,14 +29,14 @@ param(
     [Parameter(Mandatory, Position = 0)][string] $Type,
     [switch] $IL,
     [string] $Member,
-    [string] $SdkVersion = '26.1.1.26',
+    [string] $SdkVersion = '2027.1.1.25',
     [string] $PackagesRoot = $(if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $HOME '.nuget/packages' })
 )
 
 $ErrorActionPreference = 'Stop'
 
 # --- load the SDK as metadata (same approach as Generate-SdkReference.ps1) ---
-$dll = Get-ChildItem (Join-Path $PackagesRoot "webcon.bps.2026.sdk.libraries/$SdkVersion/lib/*/WebCon.WorkFlow.SDK.dll") -ErrorAction SilentlyContinue |
+$dll = Get-ChildItem (Join-Path $PackagesRoot "$(if ($SdkVersion -like '26.*') { 'webcon.bps.2026.sdk.libraries' } else { 'webcon.sdk' })/$SdkVersion/lib/*/WebCon.WorkFlow.SDK.dll") -ErrorAction SilentlyContinue |
     Select-Object -First 1
 if (-not $dll) { throw "WebCon.WorkFlow.SDK.dll $SdkVersion not found under $PackagesRoot. Build any add-on once (dotnet restore) to fetch it." }
 
@@ -53,6 +53,7 @@ if (-not ('System.Reflection.MetadataLoadContext' -as [type])) {
 $refs = [System.Collections.Generic.List[string]]::new()
 $refs.Add($dll.FullName)
 Get-ChildItem ([System.Runtime.InteropServices.RuntimeEnvironment]::GetRuntimeDirectory()) -Filter *.dll | ForEach-Object { $refs.Add($_.FullName) }
+Get-ChildItem (Join-Path $PackagesRoot 'microsoft.data.sqlclient/*/ref/netstandard2.0/Microsoft.Data.SqlClient.dll') -ErrorAction SilentlyContinue | Select-Object -Last 1 | ForEach-Object { $refs.Add($_.FullName) }
 $mlc = [System.Reflection.MetadataLoadContext]::new([System.Reflection.PathAssemblyResolver]::new($refs))
 $asm = $mlc.LoadFromAssemblyPath($dll.FullName)
 try { $types = $asm.GetTypes() } catch [System.Reflection.ReflectionTypeLoadException] { $types = @($_.Exception.Types | Where-Object { $_ }) }

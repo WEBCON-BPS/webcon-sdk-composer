@@ -6,7 +6,6 @@ Action executed alongside with workflow or user calls. Override method Run or Ru
 - `Task RunWithoutDocumentContextAsync(RunCustomActionWithoutContextParams args)` *(method)* — Method used by cyclical actions.
 - `String Test()` *(method)* — Proper load test method
 - `ExecutionType ActionExecutionType` *(property)* — Action execution type or execution delay.
-- `ActionTriggers AvailableActionTriggers` *(property)* — Property defining where an action can be triggered.
 - `Int32 CurrentActionID` *(property)* — Actual action ID
 - `String CustomJavascript` *(property)* — Javascript executed after action end
 

@@ -1,6 +1,6 @@
 # Document Object Model (runtime)
 
-> **SDK**: WEBCON.BPS.2026.SDK.Libraries `26.1.1.26` · **Source**: `WebCon.WorkFlow.SDK.xml` + `.dll` (metadata)
+> **SDK**: WEBCON.SDK `2027.1.1.25` · **Source**: `WebCon.WorkFlow.SDK.xml` + `.dll` (metadata)
 > **Regenerate**: `tools/sdk-reference/Generate-SdkReference.ps1` — see [README](./README.md)
 
 The runtime object model a plugin uses to read and modify the current document — its fields, item
@@ -18,15 +18,19 @@ types, all cell types, all `*Config`/`*Info` descriptors, attachments collection
 
 Utility class for managing document instances
 
-- `Task DeleteDocumentAsync(Int32 documentID, Boolean skipPermissionsCheck)` *(method)* — Deletes workflow element.
-- `Task<ExistingDocumentData> GetDocumentByIdAsync(Int32 documentID, Boolean skipPermissionsCheck)` *(method)* — Getting existing workflow element
-- `Task<ExistingDocumentData> GetDocumentByIdAsync(GetDocumentByIdParams args)` *(method)* — Getting existing workflow element
-- `Task<ExistingDocumentData> GetDocumentByInstanceNumberAsync(String instanceNumber, Boolean skipPermissionsCheck)` *(method)* — Getting existing workflow element
+- `Task DeleteDocumentAsync(Int64 documentID)` *(method)* — Deletes workflow element.
+- `Task DeleteDocumentWithAdminPrivilegesAsync(Int64 documentID)` *(method)* — Deletes workflow element without checking the current user's permissions.
+- `Task<ExistingDocumentData> GetDocumentByIdAsync(Int64 documentID)` *(method)* — Getting existing workflow element
+- `Task<ExistingDocumentData> GetDocumentByIdWithAdminPrivilegesAsync(Int64 documentID)` *(method)* — Getting existing workflow element without checking the current user's permissions
+- `Task<ExistingDocumentData> GetDocumentByInstanceNumberAsync(String instanceNumber)` *(method)* — Getting existing workflow element
+- `Task<ExistingDocumentData> GetDocumentByInstanceNumberWithAdminPrivilegesAsync(String instanceNumber)` *(method)* — Getting existing workflow element without checking the current user's permissions
 - `Task<NewDocumentData> GetNewDocumentAsync(GetNewDocumentParams args)` *(method)* — Getting new workflow element to start new workflow.
 - `Task<MoveDocumentToNextStepResult> MoveDocumentToNextStepAsync(MoveDocumentToNextStepParams args)` *(method)* — Method that moves given workflow element to next step
 - `Task<StartNewWorkFlowResult> StartNewWorkFlowAsync(StartNewWorkFlowParams args)` *(method)* — Start of new workflow
-- `Task<ValueTuple<Boolean, ExistingDocumentData>> TryGetDocumentByIdAsync(Int32 documentID, Boolean skipPermissionsCheck)` *(method)* — Try to get a existing workflow element
-- `Task<ValueTuple<Boolean, ExistingDocumentData>> TryGetDocumentByInstanceNumberAsync(String instanceNumber, Boolean skipPermissionsCheck)` *(method)* — Try to get a existing workflow element
+- `Task<ValueTuple<Boolean, ExistingDocumentData>> TryGetDocumentByIdAsync(Int64 documentID)` *(method)* — Try to get a existing workflow element
+- `Task<ValueTuple<Boolean, ExistingDocumentData>> TryGetDocumentByIdWithAdminPrivilegesAsync(Int64 documentID)` *(method)* — Try to get a existing workflow element without checking the current user's permissions
+- `Task<ValueTuple<Boolean, ExistingDocumentData>> TryGetDocumentByInstanceNumberAsync(String instanceNumber)` *(method)* — Try to get a existing workflow element
+- `Task<ValueTuple<Boolean, ExistingDocumentData>> TryGetDocumentByInstanceNumberWithAdminPrivilegesAsync(String instanceNumber)` *(method)* — Try to get a existing workflow element without checking the current user's permissions
 - `Task UpdateDocumentAsync(UpdateDocumentParams args)` *(method)* — Workflow element update without moving to next step.
 <!-- SDKREF:END Documents.DocumentsManager -->
 
@@ -37,9 +41,9 @@ Utility class for managing attachments
 
 - `Task<Int32> AddAttachmentAsync(AddAttachmentParams args)` *(method)* — Adds attachment to workflow element
 - `Task DeleteAttachmentAsync(DeleteAttachmentParams args)` *(method)* — Removes attachment
-- `Task<AttachmentData> GetAttachmentAsync(Int32 attachmentId, Boolean skipPermissionsCheck)` *(method)* — Gets attachment with content
-- `Task<AttachmentData> GetAttachmentAsync(GetAttachmentParams args)` *(method)* — Gets attachment with content
+- `Task<AttachmentData> GetAttachmentAsync(Int32 attachmentId)` *(method)* — Gets attachment with content
 - `Task<List<AttachmentData>> GetAttachmentsAsync(GetAttachmentsParams args)` *(method)* — Gets list of attachments
+- `Task<AttachmentData> GetAttachmentWithAdminPrivilegesAsync(Int32 attachmentId)` *(method)* — Gets attachment with content without checking the current user's permissions
 - `Task<NewAttachmentData> GetNewAttachmentAsync(String name, Byte[] content)` *(method)* — Initializes new instance of NewAttachmentData class
 - `Task UpdateAttachmentAsync(UpdateAttachmentParams args)` *(method)* — Attachment update
 <!-- SDKREF:END Documents.DocumentAttachmentsManager -->
@@ -58,14 +62,14 @@ Class represents workflow object data in the context of which plugin is running
 
 Inherited from `ExistingDocumentData`:
 
-- `Task SetParentDocumentIDAsync(Nullable<Int32>)` *(method, inherited from ExistingDocumentData)* — Set parent workflow ID
-- `Nullable<Int32> ParentDocumentID` *(property, inherited from ExistingDocumentData)* — Parent workflow ID
+- `Task SetParentDocumentIDAsync(Nullable<Int64>)` *(method, inherited from ExistingDocumentData)* — Set parent workflow ID
+- `Nullable<Int64> ParentDocumentID` *(property, inherited from ExistingDocumentData)* — Parent workflow ID
 
 Inherited from `DocumentData`:
 
 - `UserInfo CreatedBy` *(property, inherited from DocumentData)* — Gets creator of workflow object
 - `DateTime CreationTime` *(property, inherited from DocumentData)* — Gets creation time of workflow object
-- `Int32 ID` *(property, inherited from DocumentData)* — Gets object ID
+- `Int64 ID` *(property, inherited from DocumentData)* — Gets object ID
 - `String InstanceNumber` *(property, inherited from DocumentData)* — Gets workflow object instance number
 - `Boolean IsFinish` *(property, inherited from DocumentData)* — Gets information whether the object is Finish
 - `Boolean IsNew` *(property, inherited from DocumentData)* — Gets information whether the object is new
@@ -112,12 +116,12 @@ Class represents workflow object data
 
 - `UserInfo CreatedBy` *(property)* — Gets creator of workflow object
 - `DateTime CreationTime` *(property)* — Gets creation time of workflow object
-- `Int32 ID` *(property)* — Gets object ID
+- `Int64 ID` *(property)* — Gets object ID
 - `String InstanceNumber` *(property)* — Gets workflow object instance number
 - `Boolean IsFinish` *(property)* — Gets information whether the object is Finish
 - `Boolean IsNew` *(property)* — Gets information whether the object is new
 - `DateTime LastModificationTime` *(property)* — Gets last edit date of workflow object
-- `Nullable<Int32> ParentDocumentID` *(property)* — Gets parent workflow object Id
+- `Nullable<Int64> ParentDocumentID` *(property)* — Gets parent workflow object Id
 - `Int32 Version` *(property)* — Gets workflow object version
 
 Inherited from `NewDocumentData`:
@@ -159,7 +163,7 @@ The document you fill in before starting a new workflow (`GetNewDocumentAsync` r
 
 > The block below shows one overload per name + parameter count, so only one of the two
 > `GetFieldValue` readers appears. Both exist (verified against `WebCon.WorkFlow.SDK.dll`
-> 26.1.1.26 metadata):
+> 2027.1.1.25 metadata):
 > `Object GetFieldValue(Int32 fieldID, EntityValueFormat format)` and
 > `Object GetFieldValue(String columName, EntityValueFormat format)` — same pair on
 > `ItemRowData.SetCellValueAsync`.
@@ -479,7 +483,7 @@ Represents single row
 - `ReadOnlyEntitiesCollection<ChooseCell> ChooseCells` *(property)* — Returns collection of Choose type cells
 - `ReadOnlyEntitiesCollection<DateTimeCell> DateTimeCells` *(property)* — Returns collection of DateTime type cells
 - `ReadOnlyEntitiesCollection<DecimalCell> DecimalCells` *(property)* — Returns collection of Decimal type cells
-- `Int32 ID` *(property)* — Id
+- `Int64 ID` *(property)* — Id
 - `ReadOnlyEntitiesCollection<LocalAttachmentsCell> LocalAttachmentsCells` *(property)* — Returns collection of LocalAttachments type cells
 - `ReadOnlyEntitiesCollection<PickerCell> PickerCells` *(property)* — Returns collection of Picker type cells
 - `ReadOnlyEntitiesCollection<RelativeAttachmentsCell> RelativeAttachmentsCells` *(property)* — Returns collection of RelativeAttachments type cells
@@ -562,7 +566,7 @@ Class representing new document creation parameters (e.g. in WEB API)
 - `Nullable<Int32> CompanyID` *(property)* — Company ID.
 - `Int32 DocTypeID` *(property)* — Document type ID
 - `UserInfo OverridenAuthor` *(property)* — Overriden author of workflow instance
-- `Nullable<Int32> ParentDocumentID` *(property)* — Parent document ID
+- `Nullable<Int64> ParentDocumentID` *(property)* — Parent document ID
 - `Boolean SkipPermissionsCheck` *(property)* — Should system skip checking permissions of currently logged user for starting new workflows
 - `Int32 WorkFlowID` *(property)* — WorkFlow ID
 <!-- SDKREF:END Documents.Model.GetNewDocumentParams -->
@@ -572,7 +576,7 @@ Class representing new document creation parameters (e.g. in WEB API)
 
 Class representing results of StartNewWorkFlow method
 
-- `Int32 CreatedDocumentID` *(property)* — ID of created workflow document
+- `Int64 CreatedDocumentID` *(property)* — ID of created workflow document
 - `String CreatedDocumentInstanceNumber` *(property)* — Instance number of created workflow document
 <!-- SDKREF:END Documents.Model.StartNewWorkFlowResult -->
 

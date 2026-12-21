@@ -1,6 +1,6 @@
 # Tools (helpers)
 
-> **SDK**: WEBCON.BPS.2026.SDK.Libraries `26.1.1.26` · **Source**: `WebCon.WorkFlow.SDK.xml` + `.dll` (metadata)
+> **SDK**: WEBCON.SDK `2027.1.1.25` · **Source**: `WebCon.WorkFlow.SDK.xml` + `.dll` (metadata)
 > **Regenerate**: `tools/sdk-reference/Generate-SdkReference.ps1` — see [README](./README.md)
 
 Ready-made helpers under `WebCon.WorkFlow.SDK.Tools.*` for the things plugins do most: query data,
@@ -13,7 +13,8 @@ namespace.
 
 ## Logging
 
-The plugin logger (also reachable as `args.Context.PluginLogger`):
+The plugin logger, `args.Context.PluginLogger`. It is the only logger: WEBCON 2027 removed
+`Tools.Log.Logger` and `WriteToLogParams`.
 
 <!-- SDKREF:BEGIN Common.PluginLogger -->
 **`PluginLogger`** — `WebCon.WorkFlow.SDK.Common`
@@ -24,14 +25,6 @@ Logging of diagnostic information
 - `Void AppendInfo(String data)` *(method)* — Log data independent of the login mode
 - `Void AppendInternalLog(String data)` *(method)* — Log data only for automatic modes when an exception occurs
 <!-- SDKREF:END Common.PluginLogger -->
-
-<!-- SDKREF:BEGIN Tools.Log.Logger -->
-**`Logger`** — `WebCon.WorkFlow.SDK.Tools.Log`
-
-Auxiliary class: logging.
-
-- `Void WriteToLog(WriteToLogParams args)` *(method)* — Logging diagnostic data in add-in's log.
-<!-- SDKREF:END Tools.Log.Logger -->
 
 ## Data
 
@@ -63,7 +56,7 @@ Executing SQL scripts
 > *connection* is not a *data source*:
 >
 > ```csharp
-> // verified against WebCon.WorkFlow.SDK.dll 26.1.1.26 metadata
+> // verified against WebCon.WorkFlow.SDK.dll 2027.1.1.25 metadata
 > Task<Int32>     ExecSqlCommandNonQueryOutsideTransactionAsync(String     command, GetByConnectionParams args);
 > Task<Int32>     ExecSqlCommandNonQueryOutsideTransactionAsync(String     command, GetByDataSourceParams args);
 > Task<Int32>     ExecSqlCommandNonQueryOutsideTransactionAsync(IDbCommand command, GetByConnectionParams args);
@@ -72,9 +65,9 @@ Executing SQL scripts
 > Task<DataTable> GetDataTableForSqlCommandOutsideTransactionAsync(IDbCommand command, GetByConnectionParams args); // + the same 4
 > ```
 >
-> `SqlCommand` in these signatures is **`Microsoft.Data.SqlClient.SqlCommand`** — the SDK
-> package's only NuGet dependency, `Microsoft.Data.SqlClient`, with `runtime` excluded, so
-> the WEBCON host supplies it and it does **not** go into the manifest `dependencies`.
+> `SqlCommand` in these signatures is **`Microsoft.Data.SqlClient.SqlCommand`** — a NuGet
+> dependency of the SDK package (with `System.Security.Cryptography.Pkcs`), with `runtime`
+> excluded, so the WEBCON host supplies it and it does **not** go into the manifest `dependencies`.
 
 <!-- SDKREF:BEGIN Tools.Data.DataSourcesHelper -->
 **`DataSourcesHelper`** — `WebCon.WorkFlow.SDK.Tools.Data`
@@ -91,16 +84,18 @@ Class for downloading data from sources defined in Designer Studio
 
 Helper class for connections
 
-- `String GetConnectionStringToDatabase(GetByDataSourceParams args)` *(method)* — Method that extracts connection string from sql data source.
-- `ExchangeConnection GetConnectionToExchange(GetByConnectionParams args)` *(method)*
+- `Task<String> GetConnectionStringToDatabaseAsync(GetByDataSourceParams args)` *(method)* — Method that extracts connection string from sql data source.
+- `ExchangeConnection GetConnectionToExchange(GetByConnectionParams args)` *(method)* — Method that extracts connection information from an Exchange connection.
 - `SharePointConnection GetConnectionToSP(GetByDataSourceParams args)` *(method)* — Method that extracts connection string from SharePoint data source.
 - `SharePointListConnection GetConnectionToSPList(GetByDataSourceParams args)` *(method)* — Method that extracts connection string from Sp list data source.
 - `WebServiceConnection GetConnectionToWebService(GetByDataSourceParams args)` *(method)* — Method that extracts connection string from Web service data source.
 - `IWebProxy GetProxy(String url)` *(method)* — Method that extracts proxy connection from system for an url passed.
+- `Task<HttpClient> GetRestConnectionClientAsync(GetByConnectionParams args)` *(method)* — Method that returns an authorized client for a REST connection.
 <!-- SDKREF:END Tools.Data.ConnectionsHelper -->
 
-> Same overload caveat: `GetConnectionStringToDatabase` exists for **both**
-> `GetByConnectionParams` and `GetByDataSourceParams`.
+> Same overload caveat: `GetConnectionStringToDatabaseAsync` exists for **both**
+> `GetByConnectionParams` and `GetByDataSourceParams`. WEBCON 2026 has the synchronous
+> `GetConnectionStringToDatabase` instead.
 
 Both helpers above are addressed by an **id from the plugin configuration**: a
 `ConfigEditableConnectionID` picker yields the `ConnectionId` below, a
@@ -161,8 +156,10 @@ Class representing arguments that user passes to SendEmail method
 
 Class for custom files management.
 
-- `Task<CustomFile> GetFileAsync(Guid guid, Boolean skipPermissionsCheck)` *(method)* — Downloading custom file
+- `Task<CustomFile> GetFileAsync(Guid guid)` *(method)* — Downloading custom file
+- `Task<CustomFile> GetFileWithAdminPrivilegesAsync(Guid guid)` *(method)* — Downloading custom file without checking the current user's permissions
 - `String GetUrl(Guid guid, FileViewMode viewMode)` *(method)* — Get url to file
+- `Boolean TryRemoveFile(Guid guid)` *(method)* — Removing custom file
 - `Task<Guid> UploadFileAsync(CustomFile file)` *(method)* — Uploading new custom file
 <!-- SDKREF:END Tools.Files.CustomFilesManager -->
 
@@ -171,9 +168,7 @@ Class for custom files management.
 
 Auxiliary class for creating files. Contains features similar to file creating actions in BPS.
 
-- `String GenerateHtml(GenerateHtmlParams parameters)` *(method)* — Generates html print based on given template.
 - `Task<String> GenerateHtmlAsync(GenerateHtmlParams parameters)` *(method)* — Generates html print based on given template.
-- `Byte[] GeneratePdf(GeneratePdfParams parameters)` *(method)* — Generates pdf file based on given template.
 - `Task<Byte[]> GeneratePdfAsync(GeneratePdfParams parameters)` *(method)* — Generates pdf file based on given template.
 <!-- SDKREF:END Tools.Files.FileGenerationHelper -->
 
@@ -207,10 +202,10 @@ Auxiliary class: user data.
 BPS organization structure operations
 
 - `Task<BpsAccount> GetManagerAsync(String userBpsID)` *(method)* — Gets supervisor
-- `Task<BpsAccount> GetManagerByElementContextAsync(String userBpsID, Int32 elementID)` *(method)* — Gets supervisor
+- `Task<BpsAccount> GetManagerByElementContextAsync(String userBpsID, Int64 elementID)` *(method)* — Gets supervisor
 - `Task<BpsAccount> GetManagerByProcessContextAsync(String userBpsID, Int32 processID)` *(method)* — Gets supervisor
 - `Task<List<BpsAccount>> GetSubordinatesAsync(String managerBpsID)` *(method)* — Gets a list of subordinates
-- `Task<List<BpsAccount>> GetSubordinatesByElementContextAsync(String managerBpsID, Int32 elementID)` *(method)* — Gets a list of subordinates
+- `Task<List<BpsAccount>> GetSubordinatesByElementContextAsync(String managerBpsID, Int64 elementID)` *(method)* — Gets a list of subordinates
 - `Task<List<BpsAccount>> GetSubordinatesByProcessContextAsync(String managerBpsID, Int32 processID)` *(method)* — Gets a list of subordinates
 <!-- SDKREF:END Tools.Users.CompanyStructureHelper -->
 

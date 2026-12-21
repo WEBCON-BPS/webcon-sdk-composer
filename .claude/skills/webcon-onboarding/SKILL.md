@@ -73,9 +73,9 @@ The questions, in order (the default is listed first):
      untouched when Composer is updated; Composer never commits there.
 2. **What is the path?** *(only if they chose their own directory)* — for a repository, the path
    of its local clone. → `-Workspace <path>`
-3. **Which WEBCON version do you target?** — *2026* or *Main* (Studio from the main branch).
-   It decides the SDK version and the manifest, so the package passes Verify plugins.
-   → `-WebconVersion`
+3. **Which WEBCON version do you target?** — *2027* (or newer, including Studio from the main
+   branch) or *2026*. It decides the SDK package, the target framework and the manifest format,
+   so the package passes Verify plugins. → `-WebconVersion 2027|2026`
 4. **In which language should I write the specifications?** — *English*, or the user's own
    language if that is not English. The spec is the document they will read and correct most.
    → `-SpecLanguage <tag>`

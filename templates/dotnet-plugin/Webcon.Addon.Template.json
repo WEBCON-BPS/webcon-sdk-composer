@@ -1,19 +1,19 @@
-﻿{
+{
+    "$schema": "https://developer.webcon.com/schemas/package-manifest/v1/package-manifest.schema.json",
+    "package": {
+        "guid": "5b0e2c47-8f3a-4d61-9e2b-7c4a1d9f3e58",
+        "name": "Webcon.Addon.Template",
+        "version": "1.0.0"
+    },
     "extensions": [
         {
-            "Guid": "02631602-51b1-48d2-8cae-e3b651ed92a3",
-            "Name": "Hello World",
-            "Description": "Minimal sample Custom Action (returns a greeting to the user).",
-            "Assembly": "Webcon.Addon.Template",
-            "Class": "Webcon.Addon.Template.CustomActions.HelloWorld.HelloWorldAction",
-            "Type": "CustomAction"
+            "guid": "02631602-51b1-48d2-8cae-e3b651ed92a3",
+            "name": "Hello World",
+            "description": "Minimal sample Custom Action (returns a greeting to the user).",
+            "assembly": "Webcon.Addon.Template",
+            "class": "Webcon.Addon.Template.CustomActions.HelloWorld.HelloWorldAction",
+            "type": "CustomAction"
         }
     ],
-    "dependencies": [
-        
-    ],
-    "serviceDependenciesPaths": [
-        
-    ],
-    "version": "26"
+    "dependencies": []
 }

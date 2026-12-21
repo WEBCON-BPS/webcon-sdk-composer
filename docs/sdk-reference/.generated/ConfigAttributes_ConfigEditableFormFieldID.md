@@ -2,7 +2,6 @@
 
 Instance of ConfigEditableFormFieldID
 
-- `Int32 DefaultValue` *(property)* — Default value when form field is not set
 - `FormFieldTypes FormFieldTypes` *(property)* — Type which restricts choosing.
 
 Inherited from `ConfigEditableAttributeBase`:

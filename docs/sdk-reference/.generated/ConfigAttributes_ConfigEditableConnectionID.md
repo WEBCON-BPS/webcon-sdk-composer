@@ -3,7 +3,6 @@
 Attribute which describes datasource connection
 
 - `DataConnectionType ConnectionsType` *(property)* — Type which restricts choosing.
-- `Int32 DefaultValue` *(property)* — Default value when form field is not set
 
 Inherited from `ConfigEditableAttributeBase`:
 

@@ -20,5 +20,4 @@ Inherited from `BaseContext`:
 - `CancellationToken CancellationToken` *(property, inherited from BaseContext)* — CancellationToken
 - `Int32 CurrentDbId` *(property, inherited from BaseContext)* — Content database id
 - `BpsAccount CurrentUser` *(property, inherited from BaseContext)* — Current user
-- `Environment Environment` *(property, inherited from BaseContext)* — The environment in which the plugin is invoked
 - `PluginLogger PluginLogger` *(property, inherited from BaseContext)* — Diagnostic information loggers

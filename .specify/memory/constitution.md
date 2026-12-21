@@ -1,6 +1,24 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Version: 3.0.0 (MAJOR — baseline WEBCON 2027; Principles II, IV and V redefined)
+
+What changed:
+  1. Principle V: the baseline is WEBCON 2027 and the `WEBCON.SDK` NuGet package; WEBCON 2026
+     stays supported through `webconVersion: 2026`, with its own generated signatures in
+     `docs/sdk-reference-2026/`. From 2027 the SDK API is append-only, so an add-on builds
+     against the oldest release it must run on.
+  2. Principle II: the default target is `net10.0` (2027 runs the Service and the Portal on
+     .NET 10); `netstandard2.0` applies to WEBCON 2026 add-ons.
+  3. Principle IV: the runtime split (service / portal dependencies) applies to WEBCON 2026 only.
+  4. Principle III: a WEBCON 2027 package declares its plugins' consents, with a reason for every
+     sensitive or privileged one.
+  Source: WEBCON "Changes to SDK & API 2027.1" and the WEBCON.SDK package README.
+
+Templates reviewed: none need structural change — `/speckit.analyze` reads this file.
+
+Previous version
+----------------
 Version: 2.3.0 (MINOR — new Principle VII: user-facing messages and logs)
 
 What changed:
@@ -102,11 +120,13 @@ The specification is the source of truth; code is derived from it.
 An add-on conforms to the WEBCON SDK contract exactly.
 
 - **Look signatures up; do not recall them.** The generated API reference in
-  `docs/sdk-reference/` is pinned to the SDK NuGet version in `templates/dotnet-plugin`.
+  `docs/sdk-reference/` is pinned to the SDK NuGet version in `templates/dotnet-plugin`;
+  `docs/sdk-reference-2026/` holds the WEBCON 2026 signatures.
   If a type is genuinely absent, say so and cite developer.webcon.com — never invent one.
-- Default `TargetFramework` is **`netstandard2.0`**: one assembly then loads in both the
-  Service (.NET Framework 4.7.2) and the Portal (.NET 9). A Portal-only plugin MAY target
-  `net9.0`; the spec MUST record the choice and why.
+- Default `TargetFramework` is **`net10.0`**: in WEBCON 2027 the Service and the Portal both
+  run .NET 10. A WEBCON 2026 add-on targets **`netstandard2.0`**, so one assembly loads in both
+  the Service (.NET Framework 4.7.2) and the Portal (.NET 9); a 2026 Portal-only plugin MAY
+  target `net9.0`, and the spec MUST record the choice and why.
 - A plugin MUST inherit the correct SDK base class and override its required members.
 - Assemblies MUST be strong-named. `temporary_key.snk` is for local work only.
 - SDK libraries MUST come from NuGet at a version matching the target environment (V).
@@ -127,6 +147,9 @@ The path from source to a registrable package is fixed.
 - It MUST be produced by one of two equivalent chains: **`tools/Build-Addon.ps1`** (no Visual
   Studio required) or **WEBCON SDK Tools -> Publish**. Zipping build output by hand is not
   a third option.
+- A WEBCON 2027 package SHOULD declare each plugin's `consents` (mandatory in later releases),
+  and MUST give a `reason` for every `sensitive` or `privileged` one — WEBCON rejects the upload
+  without it.
 - **`AssemblyVersion` MUST advance for every package handed out.** Designer Studio identifies
   and upgrades packages by that version. SDK Tools bumps it; `Build-Addon.ps1 -Version` stamps
   it.
@@ -135,11 +158,13 @@ The path from source to a registrable package is fixed.
 
 ### IV. Runtime Dependency Discipline
 
-Dependency placement follows the runtime split. This is the most common integration failure.
+Every library an add-on ships is declared, and (WEBCON 2026) placed by runtime. This is the
+most common integration failure.
 
-- Runtimes: **Service = .NET Framework 4.7.2**, **Portal = .NET 9**.
-- Libraries authored in .NET Standard 2.0 go in the manifest `dependencies` node; everything
-  else MUST be split by the runtime that loads it.
+- Runtimes: WEBCON 2027 — **Service and Portal = .NET 10**; WEBCON 2026 — **Service = .NET
+  Framework 4.7.2**, **Portal = .NET 9**.
+- Libraries go in the manifest `dependencies` node. For WEBCON 2026 only, a library that needs a
+  different build per runtime MUST be split by the runtime that loads it.
 - Every shipped library MUST be declared. Undeclared libraries are not packaged.
 - The target environment MUST hold a valid **SDK license** to register and run a plugin.
 - **Rationale**: a library placed against the wrong runtime fails at execution time, not at
@@ -147,9 +172,11 @@ Dependency placement follows the runtime split. This is the most common integrat
 
 ### V. Environment Version Matching
 
-- The repository baseline is **WEBCON 2026**.
+- The repository baseline is **WEBCON 2027** (`WEBCON.SDK`). WEBCON 2026 stays supported through
+  `webconVersion: 2026` (`WEBCON.BPS.2026.SDK.Libraries`).
 - The SDK NuGet version MUST match the target environment: newest for `master`, the release
-  of that specific instance for an on-demand environment.
+  of that specific instance for an on-demand environment. From 2027 the SDK API is append-only,
+  so an add-on for several environments builds against the oldest release among them.
 - A mismatch surfaces at **Verify plugins** in Designer Studio. Documentation MUST say so,
   so users self-diagnose.
 - **Rationale**: we cannot standardise other environments; we standardise the matching rule
@@ -184,13 +211,14 @@ Dependency placement follows the runtime split. This is the most common integrat
 
 ## Technology Stack & Hard Constraints
 
-- **.NET add-on**: C#, `netstandard2.0` (or `net9.0`, Portal-only, justified in the spec),
-  strong-named, SDK from the `WEBCON.BPS.2026.SDK.Libraries` NuGet package.
+- **.NET add-on**: C#, `net10.0`, strong-named, SDK from the `WEBCON.SDK` NuGet package. For
+  WEBCON 2026: `netstandard2.0` (or `net9.0`, Portal-only, justified in the spec) and
+  `WEBCON.BPS.2026.SDK.Libraries`.
 - **JS custom control**: React 16 with `@webcon/js-custom-control-build`,
   `@webcon/js-custom-control-workbench` and `@webcon/publish-sdk` (public on npm).
 - **Prerequisites**: an AI coding agent; .NET SDK for .NET add-ons; Node.js 18+ for JS
   controls; a WEBCON environment with an SDK license to register and run the result.
-  Visual Studio with the BPS Extensions is optional — convenient, not required.
+  Visual Studio with the WEBCON extension is optional — convenient, not required.
 - **Workspace**: the user's work (`addons/`, `specs/`) lives in the workspace named in the
   per-user, git-ignored `.composer/settings.json`, or in this clone when none is set (local
   mode). Composer never commits in a workspace on its own.
@@ -211,7 +239,7 @@ Dependency placement follows the runtime split. This is the most common integrat
 - **Definition of Done** (paths are in the workspace — this clone in local mode):
   1. `tools/Build-Addon.ps1 -Path addons/<Name>` produces `publish/<Name>.zip`.
   2. The package registers in Designer Studio and passes **Verify plugins**.
-  3. Dependencies are declared and placed per Principle IV.
+  3. Dependencies are declared and placed per Principle IV; consents per Principle III.
   4. `addons/<Name>/README.md` states what it does and how an administrator configures it.
   5. `specs/<n>-<slug>/process-setup.md` exists and matches what the add-on actually
      configures — every config property, every form field the plugin reads or writes, and the
@@ -227,4 +255,4 @@ principle, MINOR for a new principle or materially expanded guidance, PATCH for
 clarifications. Plans MUST pass the Constitution Check gate; a justified deviation belongs
 in the plan Complexity Tracking section, not in silence.
 
-**Version**: 2.3.0 | **Ratified**: 2026-08-31 | **Last amended**: 2026-10-05
+**Version**: 3.0.0 | **Ratified**: 2026-08-31 | **Last amended**: 2026-12-21

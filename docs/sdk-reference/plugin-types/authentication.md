@@ -1,6 +1,6 @@
 # Authentication
 
-> **SDK**: WEBCON.BPS.2026.SDK.Libraries `26.1.1.26` · **Source**: `WebCon.WorkFlow.SDK.xml` + `.dll` (metadata)
+> **SDK**: WEBCON.SDK `2027.1.1.25` · **Source**: `WebCon.WorkFlow.SDK.xml` + `.dll` (metadata)
 > **Regenerate**: `tools/sdk-reference/Generate-SdkReference.ps1` — see [README](../README.md)
 
 Authenticates an outbound connection so other WEBCON features can call a protected REST service
@@ -68,7 +68,6 @@ Inherited from `BaseContext`:
 - `CancellationToken CancellationToken` *(property, inherited from BaseContext)* — CancellationToken
 - `Int32 CurrentDbId` *(property, inherited from BaseContext)* — Content database id
 - `BpsAccount CurrentUser` *(property, inherited from BaseContext)* — Current user
-- `Environment Environment` *(property, inherited from BaseContext)* — The environment in which the plugin is invoked
 - `PluginLogger PluginLogger` *(property, inherited from BaseContext)* — Diagnostic information loggers
 <!-- SDKREF:END AutenticationPlugins.Model.AuthenticationContext -->
 
@@ -122,7 +121,7 @@ public class MyAuth : CustomRESTAuthentication<MyAuthConfig>
 ## Constitution note
 
 Authentication is an **additional** SDK plugin type beyond the constitution's classic four
-(Principle II). Documented here because the `26.1.1.26` SDK exposes it; the template itself still
+(Principle II). Documented here because the SDK exposes it; the template itself still
 ships only a Custom Action.
 
 

@@ -1,19 +1,24 @@
-﻿{
+{
+    "$schema": "https://developer.webcon.com/schemas/package-manifest/v1/package-manifest.schema.json",
+    "package": {
+        "guid": "c1e4a7d2-3b6f-4a58-9d0e-2f7b8a91c645",
+        "name": "Webcon.Example.ExternalService",
+        "version": "1.0.0"
+    },
     "extensions": [
         {
-            "Guid": "7d586492-7efa-434e-88c5-a2a87aab00ee",
-            "Name": "Call external service",
-            "Description": "Sends an HTTP GET to a configured URL and returns the result.",
-            "Assembly": "Webcon.Example.ExternalService",
-            "Class": "Webcon.Example.ExternalService.CustomActions.CallService.CallServiceAction",
-            "Type": "CustomAction"
+            "guid": "7d586492-7efa-434e-88c5-a2a87aab00ee",
+            "name": "Call external service",
+            "description": "Sends an HTTP GET to a configured URL and returns the result.",
+            "assembly": "Webcon.Example.ExternalService",
+            "class": "Webcon.Example.ExternalService.CustomActions.CallService.CallServiceAction",
+            "type": "CustomAction",
+            "consents": {
+                "network:outbound": {
+                    "reason": "Sends an HTTP GET to the Service URL set in the action configuration."
+                }
+            }
         }
     ],
-    "dependencies": [
-        
-    ],
-    "serviceDependenciesPaths": [
-        
-    ],
-    "version": "26"
+    "dependencies": []
 }
