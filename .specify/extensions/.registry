@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "extensions": {
     "agent-context": {
-      "version": "1.0.2",
+      "version": "1.0.3",
       "source": "local",
-      "manifest_hash": "sha256:270100175bb742c37b8d549f2233c5b79114869dac754883dbecac2a4813beef",
+      "manifest_hash": "sha256:790fe14ee139490b46d25ebdc37964b9e620e88c65d92ba21e6bdf5274ea7a81",
       "enabled": true,
       "priority": 10,
       "registered_commands": {
@@ -16,7 +16,7 @@
         ]
       },
       "registered_skills": [],
-      "installed_at": "2026-10-02T11:59:57.210960+00:00"
+      "installed_at": "2026-12-21T10:06:53.416356+00:00"
     }
   }
 }
