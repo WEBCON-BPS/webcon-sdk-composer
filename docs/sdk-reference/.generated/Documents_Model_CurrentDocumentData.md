@@ -9,14 +9,14 @@ Class represents workflow object data in the context of which plugin is running
 
 Inherited from `ExistingDocumentData`:
 
-- `Task SetParentDocumentIDAsync(Nullable<Int32>)` *(method, inherited from ExistingDocumentData)* — Set parent workflow ID
-- `Nullable<Int32> ParentDocumentID` *(property, inherited from ExistingDocumentData)* — Parent workflow ID
+- `Task SetParentDocumentIDAsync(Nullable<Int64>)` *(method, inherited from ExistingDocumentData)* — Set parent workflow ID
+- `Nullable<Int64> ParentDocumentID` *(property, inherited from ExistingDocumentData)* — Parent workflow ID
 
 Inherited from `DocumentData`:
 
 - `UserInfo CreatedBy` *(property, inherited from DocumentData)* — Gets creator of workflow object
 - `DateTime CreationTime` *(property, inherited from DocumentData)* — Gets creation time of workflow object
-- `Int32 ID` *(property, inherited from DocumentData)* — Gets object ID
+- `Int64 ID` *(property, inherited from DocumentData)* — Gets object ID
 - `String InstanceNumber` *(property, inherited from DocumentData)* — Gets workflow object instance number
 - `Boolean IsFinish` *(property, inherited from DocumentData)* — Gets information whether the object is Finish
 - `Boolean IsNew` *(property, inherited from DocumentData)* — Gets information whether the object is new

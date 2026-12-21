@@ -1,6 +1,6 @@
 # WEBCON SDK — API Context Reference
 
-> **SDK**: WEBCON.BPS.2026.SDK.Libraries `26.1.1.26` · **Source**: `WebCon.WorkFlow.SDK.xml` + `.dll` (metadata)
+> **SDK**: WEBCON.SDK `2027.1.1.25` · **Source**: `WebCon.WorkFlow.SDK.xml` + `.dll` (metadata)
 > **Regenerate**: `tools/sdk-reference/Generate-SdkReference.ps1` — see [Regeneration](#regeneration)
 
 Build the **next** WEBCON SDK plugin without leaving the repo to search NuGet or decompile
@@ -11,7 +11,7 @@ passed in, how configuration is declared, and where the helper you need lives.
 ## Source of truth & version
 
 Everything here is derived from the two files shipped inside the restored NuGet package
-**`WEBCON.BPS.2026.SDK.Libraries` `26.1.1.26`** — **`WebCon.WorkFlow.SDK.xml`** (the .NET XML
+**`WEBCON.SDK` `2027.1.1.25`** — **`WebCon.WorkFlow.SDK.xml`** (the .NET XML
 documentation) and **`WebCon.WorkFlow.SDK.dll`** itself. **No API here is invented**: every type
 name, member name, signature and enum value is read out of one of those two.
 
@@ -34,6 +34,25 @@ demands. It supplies the three things an XML doc file structurally cannot carry:
 > XML-only rendering (name and summary, no type) rather than failing the run. If you build
 > against a different SDK version, this reference will not match — see
 > [Regeneration](#regeneration).
+
+## Targeting WEBCON 2026
+
+This reference is WEBCON 2027. An add-on for 2026 (`webconVersion: 2026`) builds against
+`WEBCON.BPS.2026.SDK.Libraries` 26.1.6.209, and its API differs. What 2027 removed or changed is
+listed in WEBCON's [Changes to SDK & API 2027.1](https://developer.webcon.com/2027/resources/Migration-document_2027.1.pdf);
+read it backwards for 2026. The ones a plugin meets first:
+
+- instance ids are `Int32`, not `Int64` (`DocumentData.ID`, `GetDocumentByIdAsync`, attachments);
+- `GetDocumentByIdAsync(id, skipPermissionsCheck)` and the like instead of the
+  `…WithAdminPrivilegesAsync` methods;
+- `ConnectionsHelper.GetConnectionStringToDatabase` is synchronous;
+- `CustomAction.AvailableActionTriggers` instead of `availableActions` in the manifest;
+- `ConfigEditableDropDownList` / `ConfigEditableGridColumnDropDownList` still exist;
+  `TagEvaluationMode` sits on the grid, not on the column.
+
+Exact 2026 signatures are in [`../sdk-reference-2026/`](../sdk-reference-2026/README.md): the
+type index and a signature block per in-depth type, generated from the 2026 package. The
+explanations stay here.
 
 ## Navigation
 
@@ -75,18 +94,22 @@ demands. It supplies the three things an XML doc file structurally cannot carry:
 
 When the pinned SDK version changes (constitution Principle V — match your environment):
 
-1. Update the version in [`templates/dotnet-plugin`](../../templates/dotnet-plugin) `*.csproj` (`PackageReference … Version=`) and the
-   `-SdkVersion` default in `tools/sdk-reference/Generate-SdkReference.ps1`.
+1. Update the version in [`templates/dotnet-plugin`](../../templates/dotnet-plugin) and
+   [`examples/`](../../examples) `*.csproj` (`PackageReference … Version=`) and the
+   `-SdkVersion` default in `tools/sdk-reference/Generate-SdkReference.ps1` and
+   `Inspect-SdkType.ps1`.
 2. Restore the new package (build `templates/dotnet-plugin`, or `dotnet restore`).
 3. Regenerate:
 
    ```powershell
    .\tools\sdk-reference\Generate-SdkReference.ps1
+   .\tools\sdk-reference\Generate-SdkReference.ps1 -SdkVersion 26.1.6.209 -OutputDir docs\sdk-reference-2026
    ```
 
    The generator re-emits `index-by-namespace.md` + `.generated/` and re-fills every
    `SDKREF` region in place. It **fails loudly** if the package/XML/DLL is missing, if a marker
-   key is unknown (a type was renamed/removed), or if a marker is unbalanced.
+   key is unknown (a type was renamed/removed), or if a marker is unbalanced. It does not delete
+   the `.generated/` page of a type the SDK dropped — remove it by hand.
 
    It needs a **.NET SDK on `PATH`** — that is where it picks up `MetadataLoadContext` for
    reading the assembly (`<dotnet root>\sdk\<version>\`); the

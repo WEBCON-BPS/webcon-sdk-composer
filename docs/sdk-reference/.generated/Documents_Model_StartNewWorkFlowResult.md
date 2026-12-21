@@ -2,5 +2,5 @@
 
 Class representing results of StartNewWorkFlow method
 
-- `Int32 CreatedDocumentID` *(property)* — ID of created workflow document
+- `Int64 CreatedDocumentID` *(property)* — ID of created workflow document
 - `String CreatedDocumentInstanceNumber` *(property)* — Instance number of created workflow document

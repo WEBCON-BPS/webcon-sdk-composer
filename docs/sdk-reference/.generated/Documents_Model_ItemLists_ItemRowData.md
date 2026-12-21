@@ -11,7 +11,7 @@ Represents single row
 - `ReadOnlyEntitiesCollection<ChooseCell> ChooseCells` *(property)* — Returns collection of Choose type cells
 - `ReadOnlyEntitiesCollection<DateTimeCell> DateTimeCells` *(property)* — Returns collection of DateTime type cells
 - `ReadOnlyEntitiesCollection<DecimalCell> DecimalCells` *(property)* — Returns collection of Decimal type cells
-- `Int32 ID` *(property)* — Id
+- `Int64 ID` *(property)* — Id
 - `ReadOnlyEntitiesCollection<LocalAttachmentsCell> LocalAttachmentsCells` *(property)* — Returns collection of LocalAttachments type cells
 - `ReadOnlyEntitiesCollection<PickerCell> PickerCells` *(property)* — Returns collection of Picker type cells
 - `ReadOnlyEntitiesCollection<RelativeAttachmentsCell> RelativeAttachmentsCells` *(property)* — Returns collection of RelativeAttachments type cells

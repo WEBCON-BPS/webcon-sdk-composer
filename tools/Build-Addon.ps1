@@ -12,9 +12,10 @@
       JS custom control package.json  -> npm ci, gulp (-> .bpspkg), publish-sdk (-> .zip)
 
     This replaces Visual Studio "SDK Tools -> Publish" for CI, and mirrors what that script
-    actually does: derive the manifest version from the SDK NuGet major, probe the build
-    output by target framework, ship only declared dependencies, split serviceDependencies /
-    portalDependencies into their own folders, and include a UI control's .bpspkg from bin\.
+    actually does: probe the build output by target framework, ship only declared dependencies,
+    include a UI control's .bpspkg from bin\, and for WEBCON 2027 put bom.json and the package
+    icon next to the manifest. A WEBCON 2026 manifest also gets its version derived from the SDK
+    NuGet major and serviceDependencies / portalDependencies split into their own folders.
     SDK Tools remains the convenient path on a developer machine - see docs/packaging.md.
 
     One deliberate difference: SDK Tools increments the fourth part of AssemblyVersion on
@@ -74,18 +75,31 @@ if ($csproj) {
         }
     }
 
-    # The manifest's "version" is the WEBCON version, taken from the SDK NuGet major version so it
+    # 2026 manifests carry the WEBCON version, taken from the SDK NuGet major version so it
     # cannot drift when someone upgrades the package reference. SDK Tools does the same, and
-    # leaves the literal "Main" alone.
+    # leaves the literal "Main" alone. 2027 manifests have no "version" node.
     $manifestJson = Get-Content $manifest -Raw | ConvertFrom-Json
     $sdkRef = ([xml](Get-Content $csproj.FullName)).Project.ItemGroup.PackageReference |
         Where-Object { $_.Include -like '*WEBCON.BPS*' } | Select-Object -First 1
-    if ($sdkRef -and $manifestJson.version -ne 'Main') {
+    if ($sdkRef -and $manifestJson.PSObject.Properties['version'] -and $manifestJson.version -ne 'Main') {
         $major = $sdkRef.Version.Split('.')[0]
         if ($manifestJson.version -ne $major) {
             Write-Step "Manifest version $($manifestJson.version) -> $major (from $($sdkRef.Include) $($sdkRef.Version))"
             $manifestJson.version = $major
             $manifestJson | ConvertTo-Json -Depth 100 | Set-Content $manifest
+        }
+    }
+
+    $consentLevel = @{ 'attachments:write' = 'sensitive'; 'identity:read' = 'sensitive'; 'network:outbound' = 'sensitive'
+        'filesystem' = 'sensitive'; 'connections:credentials' = 'privileged'; 'database:access' = 'privileged'; 'security:bypass' = 'privileged' }
+    foreach ($ext in $manifestJson.extensions) {
+        if (-not $ext.consents) { continue }
+        foreach ($c in $ext.consents.PSObject.Properties) {
+            $reason = $c.Value.reason
+            if ($reason -and $reason.PSObject.Properties['default']) { $reason = $reason.default }
+            if ($consentLevel[$c.Name] -and [string]::IsNullOrWhiteSpace($reason)) {
+                throw "Consent '$($c.Name)' of '$($ext.name)' is $($consentLevel[$c.Name]) and needs a ""reason"" - WEBCON rejects the package without it."
+            }
         }
     }
 
@@ -111,6 +125,14 @@ if ($csproj) {
     Copy-Item (Join-Path $binDir "$name.dll") $staging
     Copy-Item $manifest $staging
 
+    $bom = Join-Path $binDir 'bom.json'
+    if (Test-Path $bom) { Copy-Item $bom $staging }
+    $icon = if ($manifestJson.package) { $manifestJson.package.icon }
+    if ($icon) {
+        if (Test-Path (Join-Path $addon $icon)) { Copy-Item (Join-Path $addon $icon) $staging }
+        else { Write-Warning "Manifest names icon '$icon' but it is not next to the manifest." }
+    }
+
     # A plugin that ships its own UI puts the control's .bpspkg in bin\ (that is where the
     # SDK Tools modern-control build drops it). Include it if it is there.
     Get-ChildItem (Join-Path $addon 'bin') -Filter *.bpspkg -File -ErrorAction SilentlyContinue |
@@ -124,7 +146,7 @@ if ($csproj) {
         else { Write-Warning "Manifest lists dependency '$dep' but it is not in the build output." }
     }
 
-    # Runtime-specific libraries go in their own folders so each runtime loads its own build.
+    # WEBCON 2026 only: runtime-specific libraries go in their own folders so each runtime loads its own build.
     # Paths are relative to the add-on folder and may name a file or a whole directory.
     foreach ($node in @(
             @{ Property = 'serviceDependenciesPaths'; Folder = 'serviceDependencies' },

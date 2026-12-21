@@ -3,23 +3,24 @@
   <!--
     SAMPLE add-on — the output of specs/002-external-service-call.
     Demonstrates calling an external web service from a Custom Action.
-    Same conventions as /src: netstandard2.0, strong-named, WEBCON 2026 SDK.
+    Same conventions as the template: net10.0, strong-named, WEBCON 2027 SDK.
   -->
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <RootNamespace>Webcon.Example.ExternalService</RootNamespace>
     <AssemblyName>Webcon.Example.ExternalService</AssemblyName>
     <SignAssembly>true</SignAssembly>
     <AssemblyOriginatorKeyFile>temporary_key.snk</AssemblyOriginatorKeyFile>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
   <ItemGroup>
     <!--
       Plugin manifest: SDK Tools "Publish" reads this from the BUILD OUTPUT folder
-      (bin\<Config>\netstandard2.0\<AssemblyName>.json), so it MUST be copied there.
+      (bin\<Config>\<TargetFramework>\<AssemblyName>.json), so it MUST be copied there.
     -->
     <None Update="Webcon.Example.ExternalService.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -27,7 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="WEBCON.BPS.2026.SDK.Libraries" Version="26.1.1.26">
+    <PackageReference Include="WEBCON.SDK" Version="2027.1.1.25">
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
   </ItemGroup>

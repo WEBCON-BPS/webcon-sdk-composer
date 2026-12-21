@@ -1,44 +1,50 @@
 # Package dependencies & runtimes
 
-The most common SDK integration error is putting a dependency in the wrong place. This page
-explains the rule.
+The most common SDK integration error is a library that is not shipped, or is shipped for the
+wrong runtime. This page explains the rule.
 
-## Two runtimes
+## WEBCON 2027: one runtime
 
 | Component | Runtime |
 |---|---|
-| **WEBCON Service** (workflow engine, where actions run) | **.NET Framework 4.7.2** |
-| **WEBCON Portal** (web) | **.NET 9** |
+| **WEBCON Service** (workflow engine, where actions run) | **.NET 10** |
+| **WEBCON Portal** (web) | **.NET 10** |
 
-By default your plugin assembly targets **`netstandard2.0`** precisely so the one DLL can load
-in **both** runtimes. This is required for any plugin that runs in the **Service** (e.g. a Custom
-Action) — a `net9.0` build would not load in .NET Framework 4.7.2.
+Every plugin runs on .NET 10 — including data sources used by the company structure and
+HotFolders, which ran on .NET Framework in 2026. The template targets **`net10.0`**.
 
-> **Portal-only plugins**: a plugin type that runs *exclusively* in the Portal MAY target the
-> portal-native **`net9.0`** instead of `netstandard2.0`. This is a per-feature decision — each
-> spec records its target and why. When in doubt, keep `netstandard2.0`.
+Every library the plugin needs goes in the manifest **`dependencies`** node, built for .NET 10 or
+.NET Standard 2.0. `serviceDependenciesPaths` and `portalDependenciesPaths` are no longer
+supported — remove them.
 
-## Where each library goes (in the package manifest)
+## WEBCON 2026: two runtimes
+
+| Component | Runtime |
+|---|---|
+| **WEBCON Service** | **.NET Framework 4.7.2** |
+| **WEBCON Portal** | **.NET 9** |
+
+A 2026 add-on (`webconVersion: 2026`) targets **`netstandard2.0`** so the one DLL loads in
+**both** runtimes; a `net9.0` build would not load in the Service. A plugin that runs *only* in
+the Portal MAY target `net9.0` — the spec records the choice and why.
 
 | Your library targets… | Put it in… | Why |
 |---|---|---|
 | `.NET Standard 2.0` | `dependencies` | Loads in both runtimes. |
-| code that runs in the **Service** | **service** dependencies | Must match 4.7.2. |
-| code that runs in the **Portal** | **portal** dependencies | Must match .NET 9. |
+| code that runs in the **Service** | `serviceDependenciesPaths` | Must match 4.7.2. |
+| code that runs in the **Portal** | `portalDependenciesPaths` | Must match .NET 9. |
 
-> Exact manifest node names vary slightly by SDK version (e.g. `serviceDependencies` /
-> `serviceDependenciesPaths`). **WEBCON SDK Tools is the source of truth** and keeps the
-> manifest in sync — let it manage placement; the rule above is what stays constant.
+A Custom Action runs in the **Service**.
 
-## Example: adding an external library
+## Libraries the host already has
 
-If you add, say, a REST client that targets `.NET Standard 2.0`, it goes into `dependencies`.
-If it ships runtime-specific binaries, split them into the service/portal dependencies that
-match where your code executes (a Custom Action runs in the **Service**).
+The SDK package (`runtime` excluded) and its own dependencies — `Microsoft.Data.SqlClient`, and in
+2027 `System.Security.Cryptography.Pkcs` — come from the WEBCON host. Do not list them in
+`dependencies`.
 
 ## The sample
 
-The Hello World sample uses only the SDK itself (excluded from runtime output) and adds **no**
-extra dependencies — so its manifest dependency arrays are empty and it registers cleanly.
+The Hello World sample uses only the SDK itself and adds **no** extra dependencies — so its
+manifest `dependencies` is empty and it registers cleanly.
 
 See also: [packaging.md](packaging.md).

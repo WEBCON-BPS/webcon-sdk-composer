@@ -2,7 +2,6 @@
 
 Attribute which describes DataSource
 
-- `Int32 DefaultValue` *(property)* — Default value when form field is not set
 - `DataSourceType SourcesType` *(property)* — Type which restricts choosing.
 
 Inherited from `ConfigEditableAttributeBase`:

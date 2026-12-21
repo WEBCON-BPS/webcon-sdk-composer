@@ -2,14 +2,13 @@
 
   <!--
     WEBCON SDK add-on (starter).
-    Target framework MUST be netstandard2.0 so the assembly loads in BOTH runtimes:
-      - WEBCON Service = .NET Framework 4.7.2
-      - WEBCON Portal  = .NET 8
+    WEBCON 2027: the Service and the Portal both run .NET 10, so the add-on targets net10.0.
+    For WEBCON 2026 New-Addon.ps1 switches this project to netstandard2.0 and the 2026 SDK package.
     See the project constitution (.specify/memory/constitution.md), Principle II & V.
   -->
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <RootNamespace>Webcon.Addon.Template</RootNamespace>
     <AssemblyName>Webcon.Addon.Template</AssemblyName>
@@ -20,12 +19,14 @@
 
     <!-- AssemblyVersion lives in Properties/AssemblyInfo.cs; SDK Tools "Publish" bumps it. -->
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
   <ItemGroup>
     <!--
       Plugin manifest: SDK Tools "Publish" reads this from the BUILD OUTPUT folder
-      (bin\<Config>\netstandard2.0\<AssemblyName>.json), so it MUST be copied there.
+      (bin\<Config>\<TargetFramework>\<AssemblyName>.json), so it MUST be copied there.
     -->
     <None Update="Webcon.Addon.Template.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -34,14 +35,13 @@
 
   <ItemGroup>
     <!--
-      WEBCON 2026 SDK libraries (base classes: CustomAction<T>, PluginConfiguration, ...).
-      MATCH this version to YOUR environment:
-        - master         -> newest
-        - bps-on-demand  -> the release of your specific instance
-      A mismatch surfaces at "Verify plugins" in Designer Studio.
+      WEBCON SDK libraries (base classes: CustomAction<T>, PluginConfiguration, ...).
+      From 2027 the package id stays WEBCON.SDK and the version names the WEBCON release.
+      Pick the OLDEST release your environments run: the 2027+ API is append-only, so a plugin
+      built against it keeps loading on newer hosts. A mismatch surfaces at "Verify plugins".
       Runtime assets are excluded: the WEBCON host provides the SDK at runtime.
     -->
-    <PackageReference Include="WEBCON.BPS.2026.SDK.Libraries" Version="26.1.1.26">
+    <PackageReference Include="WEBCON.SDK" Version="2027.1.1.25">
       <ExcludeAssets>runtime</ExcludeAssets>
     </PackageReference>
   </ItemGroup>

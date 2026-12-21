@@ -119,22 +119,45 @@ foreach ($pair in @(@{ Stub = $Type; File = "$class.cs" }, @{ Stub = '_config'; 
         Set-Content (Join-Path $pluginDir $pair.File) -NoNewline
 }
 
-# Manifest: one entry, stable new GUID, correct plugin type.
+# Manifest: one entry, stable new GUID, correct plugin type. WEBCON 2026 has its own SDK package,
+# runtime split and manifest format; anything else (2027, Main) uses the template as it is.
 $manifestPath = Join-Path $target "$assembly.json"
-@{
-    extensions               = @(@{
-            Guid        = [guid]::NewGuid().ToString()
-            Name        = $Name
-            Description = "TODO: what this plugin does, as an administrator would read it."
-            Assembly    = $assembly
-            Class       = "$assembly.Plugin.$class"
-            Type        = $meta[$Type].PluginType
-        })
-    dependencies             = @()
-    serviceDependenciesPaths = @()
-    # Studio on the main branch only accepts the literal "Main"; Build-Addon.ps1 leaves it alone.
-    version                  = if ((Get-ComposerSettings).webconVersion -eq 'Main') { 'Main' } else { '26' }
-} | ConvertTo-Json -Depth 10 | Set-Content $manifestPath
+if ((Get-ComposerSettings).webconVersion -eq '2026') {
+    $csprojPath = Join-Path $target "$assembly.csproj"
+    (Get-Content $csprojPath -Raw) `
+        -replace '<TargetFramework>net10\.0</TargetFramework>', '<TargetFramework>netstandard2.0</TargetFramework>' `
+        -replace 'Include="WEBCON\.SDK" Version="[^"]*"', 'Include="WEBCON.BPS.2026.SDK.Libraries" Version="26.1.6.209"' |
+        Set-Content $csprojPath -NoNewline
+
+    [ordered]@{
+        extensions               = @([ordered]@{
+                Guid        = [guid]::NewGuid().ToString()
+                Name        = $Name
+                Description = "TODO: what this plugin does, as an administrator would read it."
+                Assembly    = $assembly
+                Class       = "$assembly.Plugin.$class"
+                Type        = $meta[$Type].PluginType
+            })
+        dependencies             = @()
+        serviceDependenciesPaths = @()
+        version                  = '26'
+    } | ConvertTo-Json -Depth 10 | Set-Content $manifestPath
+}
+else {
+    [ordered]@{
+        '$schema'    = 'https://developer.webcon.com/schemas/package-manifest/v1/package-manifest.schema.json'
+        package      = [ordered]@{ guid = [guid]::NewGuid().ToString(); name = $Name; version = '1.0.0' }
+        extensions   = @([ordered]@{
+                guid        = [guid]::NewGuid().ToString()
+                name        = $Name
+                description = "TODO: what this plugin does, as an administrator would read it."
+                assembly    = $assembly
+                class       = "$assembly.Plugin.$class"
+                type        = $meta[$Type].PluginType
+            })
+        dependencies = @()
+    } | ConvertTo-Json -Depth 10 | Set-Content $manifestPath
+}
 
 $assemblyInfo = Join-Path $target 'Properties/AssemblyInfo.cs'
 (Get-Content $assemblyInfo -Raw) -replace 'AssemblyDescription\("[^"]*"\)', "AssemblyDescription(`"$Name`")" |

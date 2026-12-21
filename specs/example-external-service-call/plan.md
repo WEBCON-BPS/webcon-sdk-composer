@@ -11,11 +11,10 @@ it builds and registers identically. Output lives in
 
 ## Technical Context
 
-- **Language/Version**: C# / **.NET Standard 2.0** (same as `templates/dotnet-plugin`).
-- **Primary Dependencies**: `WEBCON.BPS.2026.SDK.Libraries` (NuGet); `System.Net.Http`
-  (in-box for netstandard2.0) — **no extra runtime dependency**, so no manifest dependency
-  placement needed.
-- **Target Platform**: WEBCON 2026; action runs in the Service (.NET Framework 4.7.2).
+- **Language/Version**: C# / **.NET 10** (same as `templates/dotnet-plugin`).
+- **Primary Dependencies**: `WEBCON.SDK` (NuGet); `System.Net.Http` (in-box) — **no extra
+  runtime dependency**, so the manifest `dependencies` stays empty. Consent: `network:outbound`.
+- **Target Platform**: WEBCON 2027; action runs in the Service (.NET 10).
 - **Constraints**: build + register unmodified; strong-named; follows the plugin contract in
   the constitution (`.specify/memory/constitution.md`).
 
@@ -23,8 +22,8 @@ it builds and registers identically. Output lives in
 
 | Principle | Gate | Status |
 |---|---|---|
-| II. Target Platform Fidelity | netstandard2.0, `CustomAction<TConfig>`, strong-named | PASS |
-| III. Build & Packaging | builds via SDK Tools → Publish like `templates/dotnet-plugin` | PASS |
+| II. Target Platform Fidelity | net10.0, `CustomAction<TConfig>`, strong-named | PASS |
+| III. Build & Packaging | builds via SDK Tools → Publish like `templates/dotnet-plugin`; `network:outbound` consent with a reason | PASS |
 | IV. Dependency Discipline | uses in-box `System.Net.Http`; no extra deps | PASS |
 
 No violations.

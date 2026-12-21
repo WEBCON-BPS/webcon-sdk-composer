@@ -11,8 +11,8 @@
 
 ## Phase 2: Foundational
 
-- [x] T002 Create `Webcon.Example.ExternalService.csproj` (netstandard2.0,
-      strong-named, `WEBCON.BPS.2026.SDK.Libraries`)
+- [x] T002 Create `Webcon.Example.ExternalService.csproj` (net10.0,
+      strong-named, `WEBCON.SDK`)
 - [x] T003 Create `Properties/AssemblyInfo.cs`
 
 ## Phase 3: User Story 1 — Call a service and see the result (P1)

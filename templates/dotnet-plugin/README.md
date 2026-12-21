@@ -25,8 +25,8 @@ in place of the Hello World action.
 
 | File | |
 |---|---|
-| `Webcon.Addon.Template.csproj` | `netstandard2.0`, strong-named, SDK NuGet reference. **Match the SDK version to your environment** — a mismatch shows up at *Verify plugins*, not at build time. |
-| `Webcon.Addon.Template.json` | the package manifest: one entry per plugin, with a stable GUID and the plugin `Type`. |
+| `Webcon.Addon.Template.csproj` | `net10.0`, strong-named, `WEBCON.SDK` NuGet reference (`netstandard2.0` and the 2026 package when `webconVersion` is `2026`). **Match the SDK version to your environment** — a mismatch shows up at *Verify plugins*, not at build time. |
+| `Webcon.Addon.Template.json` | the package manifest (WEBCON 2027 format): the package, then one entry per plugin with a stable GUID, the plugin `type` and its `consents` — see [packaging.md](../../docs/packaging.md). |
 | `Properties/AssemblyInfo.cs` | `AssemblyVersion` — Designer Studio upgrades packages by it. |
 | `temporary_key.snk` | strong-name key for local work. **Replace it with your own before you distribute.** |
 | `CustomActions/HelloWorld/` | the sample action and its configuration class. |

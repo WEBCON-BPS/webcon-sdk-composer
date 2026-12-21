@@ -15,8 +15,9 @@ register it in your WEBCON environment.
 5. Run **Verify plugins**.
    - **Success** → the plugin is registered and ready to use.
    - **Failure** → almost always a **version mismatch** between the SDK libraries you built
-     against and your environment. Re-align the `WEBCON.BPS.2026.SDK.Libraries` NuGet version
-     (and the VS extension) to your environment and Publish again. See
+     against and your environment. Re-align the SDK NuGet version (`WEBCON.SDK`, or
+     `WEBCON.BPS.2026.SDK.Libraries` for 2026) and the VS extension to your environment and
+     Publish again. See
      [troubleshooting](troubleshooting.md).
 
 ## Use the plugin

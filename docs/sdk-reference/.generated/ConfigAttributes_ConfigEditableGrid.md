@@ -2,8 +2,6 @@
 
 Instance of ConfigEditableGrid
 
-- `EvaluationMode TagEvaluationMode` *(property)* — Sets variable replacement mode: {123} or {WFD_ID}
-
 Inherited from `ConfigAttributeBase`:
 
 - `String Description` *(property, inherited from ConfigAttributeBase)* — Field description

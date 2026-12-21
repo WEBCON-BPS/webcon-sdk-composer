@@ -2,6 +2,8 @@
 
 Attribute do describe column names form ConfigEditableGrid
 
+- `EvaluationMode TagEvaluationMode` *(property)* — Sets variable replacement mode: {123} or {WFD_ID}
+
 Inherited from `ConfigEditableAttributeBase`:
 
 - `Boolean IsRequired` *(property, inherited from ConfigEditableAttributeBase)* — Blocks configuration save until value is set.

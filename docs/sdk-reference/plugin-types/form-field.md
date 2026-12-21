@@ -1,6 +1,6 @@
 # Custom Form Field
 
-> **SDK**: WEBCON.BPS.2026.SDK.Libraries `26.1.1.26` · **Source**: `WebCon.WorkFlow.SDK.xml` + `.dll` (metadata)
+> **SDK**: WEBCON.SDK `2027.1.1.25` · **Source**: `WebCon.WorkFlow.SDK.xml` + `.dll` (metadata)
 > **Regenerate**: `tools/sdk-reference/Generate-SdkReference.ps1` — see [README](../README.md)
 
 Extends the behaviour and value handling of a form field — converting values between the control,
@@ -102,7 +102,6 @@ Inherited from `BaseContext`:
 - `CancellationToken CancellationToken` *(property, inherited from BaseContext)* — CancellationToken
 - `Int32 CurrentDbId` *(property, inherited from BaseContext)* — Content database id
 - `BpsAccount CurrentUser` *(property, inherited from BaseContext)* — Current user
-- `Environment Environment` *(property, inherited from BaseContext)* — The environment in which the plugin is invoked
 - `PluginLogger PluginLogger` *(property, inherited from BaseContext)* — Diagnostic information loggers
 <!-- SDKREF:END FormFieldPlugins.Model.FormFieldExtensionContext -->
 
@@ -134,7 +133,6 @@ Inherited from `BaseContext`:
 - `CancellationToken CancellationToken` *(property, inherited from BaseContext)* — CancellationToken
 - `Int32 CurrentDbId` *(property, inherited from BaseContext)* — Content database id
 - `BpsAccount CurrentUser` *(property, inherited from BaseContext)* — Current user
-- `Environment Environment` *(property, inherited from BaseContext)* — The environment in which the plugin is invoked
 - `PluginLogger PluginLogger` *(property, inherited from BaseContext)* — Diagnostic information loggers
 <!-- SDKREF:END FormFieldPlugins.Model.FormFieldValueExtensionContext`1 -->
 
@@ -186,7 +184,7 @@ public class MyField : FormFieldExtension<MyFieldConfig>
 
 Form field is an **additional** SDK plugin type beyond the constitution's classic four
 (Principle II lists action, business rule, data source, label printing). It is documented here
-because the `26.1.1.26` SDK exposes it; the template itself still ships only a Custom Action.
+because the SDK exposes it; the template itself still ships only a Custom Action.
 
 
 

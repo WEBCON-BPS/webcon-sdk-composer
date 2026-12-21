@@ -1,6 +1,6 @@
 # Custom Business Rule
 
-> **SDK**: WEBCON.BPS.2026.SDK.Libraries `26.1.1.26` · **Source**: `WebCon.WorkFlow.SDK.xml` + `.dll` (metadata)
+> **SDK**: WEBCON.SDK `2027.1.1.25` · **Source**: `WebCon.WorkFlow.SDK.xml` + `.dll` (metadata)
 > **Regenerate**: `tools/sdk-reference/Generate-SdkReference.ps1` — see [README](../README.md)
 
 Returns a computed value to a WEBCON business rule — usable anywhere a business rule is, so the
@@ -60,7 +60,6 @@ Inherited from `BaseContext`:
 - `CancellationToken CancellationToken` *(property, inherited from BaseContext)* — CancellationToken
 - `Int32 CurrentDbId` *(property, inherited from BaseContext)* — Content database id
 - `BpsAccount CurrentUser` *(property, inherited from BaseContext)* — Current user
-- `Environment Environment` *(property, inherited from BaseContext)* — The environment in which the plugin is invoked
 - `PluginLogger PluginLogger` *(property, inherited from BaseContext)* — Diagnostic information loggers
 <!-- SDKREF:END BusinessRulePlugins.Model.CustomBusinessRuleContextInfo -->
 

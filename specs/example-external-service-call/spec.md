@@ -69,5 +69,5 @@ and confirm a clear failure message.
 
 - A GET with no auth is sufficient to demonstrate the pattern; real integrations add headers,
   payloads, and credential handling (out of scope for the teaching example).
-- The action runs in the WEBCON **Service** (.NET Framework 4.7.2); `HttpClient` from
-  `.NET Standard 2.0` is used and reused (static instance) per best practice.
+- The action runs in the WEBCON **Service** (.NET 10); `HttpClient` is used and reused
+  (static instance) per best practice.
