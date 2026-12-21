@@ -9,6 +9,13 @@ Read the two side by side. The point is not the HTTP call — it is seeing how m
 spec needs before an agent can produce something correct, and where the seams are between
 "what it does" (spec), "how it is built" (plan) and the code.
 
+## WEBCON 2026
+
+This example targets WEBCON 2027. For 2026 the code is the same, but the project
+(`netstandard2.0`, `WEBCON.BPS.2026.SDK.Libraries`) and the manifest format differ: scaffold with
+`webconVersion: 2026` and compare with [packaging.md](../../docs/packaging.md) — do not copy the
+manifest from here.
+
 ## Build it
 
 ```powershell
