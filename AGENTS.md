@@ -100,9 +100,9 @@ to Spec-Kit".
 | Copilot | `.github/agents/speckit.<step>.agent.md` | no — read the file and follow it |
 
 Mind the naming: Claude and Codex use `speckit-specify`, Copilot uses `speckit.specify`.
-Besides the five steps above there are `clarify`, `checklist`, `constitution`, `converge` and
-`taskstoissues`. All of these files are written by the Spec-Kit CLI — **read them, never edit
-them**; see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Besides the five steps above there are `clarify`, `checklist`, `constitution` and `converge`.
+All of these files are written by the Spec-Kit CLI — **read them, never edit them**; see
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 `/speckit.plan` produces one artifact beyond the standard set — `process-setup.md`, the
 process administrator's half of the work. See [Process setup](#process-setup-what-the-user-configures-while-you-build).
